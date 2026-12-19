@@ -170,6 +170,15 @@ Object.assign(save,
 JSON.parse(localStorage.getItem("cb03")||"{}"));
 }catch(e){}
 
+// Защита стартового меню от повреждённых или устаревших сохранений.
+if(!Array.isArray(save.awards))save.awards=[];
+save.awards=save.awards.filter(i=>Number.isInteger(i)&&i>=0&&i<awards.length);
+for(const key of ["gold","damage","health","speed","kills","best"]){
+ const value=Number(save[key]);
+ save[key]=Number.isFinite(value)&&value>=0?value:0;
+}
+save.forest=!!save.forest;
+
 function store(){
 try{
 localStorage.setItem("cb03",JSON.stringify(save));
