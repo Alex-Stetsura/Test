@@ -102,8 +102,21 @@ p{line-height:1.55;margin:11px 0;color:#aeb0bc;font-size:13px}
 .title-map.selected{border-color:#c9a568!important;background:linear-gradient(135deg,#3b3028,#1b1a22)!important}
 .title-start{width:100%;margin:16px 0 8px!important;padding:16px 12px!important;border-radius:3px!important;border:1px solid #d5b477!important;background:linear-gradient(105deg,#695035,#b18a50 48%,#60482f)!important;color:#fff0c9!important;font-family:Georgia,serif!important;font-size:16px!important;font-weight:800!important;letter-spacing:.2em!important;box-shadow:0 7px 25px #0008,inset 0 1px #fff5!important}
 .title-start:active{filter:brightness(1.15)}
-.title-secondary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.title-secondary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .title-secondary button{padding:10px 3px!important;border-radius:3px!important;background:#151620!important;border-color:#393641!important;font-size:9px!important;letter-spacing:.04em}
+#panel:has(.schemes-screen){width:min(720px,100%)}
+.schemes-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:17px 0}
+.scheme-card{min-height:132px;padding:13px 8px!important;border-radius:3px!important;text-align:center;background:linear-gradient(155deg,#292631,#12141e)!important;border-color:#514638!important}
+.scheme-card .scheme-icon{display:block;font-size:27px;color:#dfc18a;margin-bottom:9px}
+.scheme-card b{display:block;font: bold 12px Georgia,serif;letter-spacing:.04em}
+.scheme-card small{font-size:9px!important;line-height:1.45}
+.scheme-card.locked{opacity:.42;filter:grayscale(.8)}
+.scheme-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0;text-align:left}
+.scheme-entry{padding:11px 12px;border:1px solid #45404a;background:#0c0e17;border-radius:3px}
+.scheme-entry b{display:block;color:#e2c58d;font: bold 12px Georgia,serif}
+.scheme-entry small{display:block;color:#9e9da6;font-size:10px;line-height:1.45;margin-top:5px}
+.scheme-note{margin:12px 0;padding:10px;border-left:2px solid #a78650;background:#0c0e17;color:#aaa5a2;font-size:10px;text-align:left;line-height:1.5}
+@media(max-width:390px){.title-secondary{gap:5px}.title-secondary button{font-size:8px!important}.schemes-grid{gap:5px}.scheme-card{min-height:120px;padding:9px 5px!important}.scheme-card b{font-size:10px}.scheme-list{gap:5px}.scheme-entry{padding:9px 8px}}
 .title-bottom{margin:13px 0 0;padding-top:10px;border-top:1px solid #3a3430;color:#8f8a86;font-size:9px;letter-spacing:.1em;line-height:1.7}
 @media(max-width:390px){.title-emblem{width:62px;height:62px}.title-emblem span{font-size:30px}.title-hero{min-height:103px!important}.title-heroes{gap:5px}.title-hero b{font-size:11px}.title-secondary button{font-size:8px!important}}
 
@@ -296,11 +309,59 @@ panel(`
  <div class="title-secondary">
   <button onclick="shop()">⚒ Алтарь</button>
   <button onclick="book()">♜ Летопись</button>
+  <button onclick="schemes()">✧ СХЕМЫ</button>
   <button onclick="openSettings()">⚙ Настройки</button>
  </div>
  <div class="title-bottom">РЕКОРД · ${clock(save.best)}　 /　 УБИЙСТВ · ${save.kills}<br>ВЕРСИЯ 0.3.2 · ПУТЬ НЕВОЗВРАТЕН</div>
 </div>
 `);
+}
+function schemes(section="home"){
+ state="menu";
+ const weapons=[
+  ["Огненные сферы","Пламя","Дополнительные огненные снаряды и их эволюция."],
+  ["Грозовой разряд","Молния","Цепная атака, поражающая несколько целей."],
+  ["Вращающиеся клинки","Клинки","Орбитальные клинки для ближней защиты."],
+  ["Тайная очередь","Мультивыстрел","Дополнительные снаряды и пробитие врагов."]
+ ];
+ const passives=[
+  ["Живучесть","Здоровье","Увеличивает максимальный запас здоровья."],
+  ["Регенерация","Восстановление","Постепенно восстанавливает здоровье."],
+  ["Броня","Защита","Снижает входящий урон."],
+  ["Вампиризм","Похищение жизни","Возвращает часть здоровья за нанесённый урон."],
+  ["Точность","Критический шанс","Повышает вероятность критического удара."],
+  ["Ярость","Скорость атаки","Сокращает промежуток между атаками."],
+  ["Магнит","Сбор","Увеличивает радиус сбора опыта."],
+  ["Жадность","Опыт","Повышает количество получаемого опыта."],
+  ["Лёгкая поступь","Скорость","Увеличивает скорость передвижения."],
+  ["Смертельный удар","Критический урон","Усиливает критические попадания."]
+ ];
+ if(section==="home"){
+  panel(`
+   <div class="schemes-screen">
+    <div class="title-kicker">Знания, оставленные древними</div>
+    <h2>АРХИВ СХЕМ</h2>
+    <p>Изучай оружие и пассивные усиления. Новые записи будут открываться по мере развития.</p>
+    <div class="schemes-grid">
+     <button class="scheme-card" onclick="schemes('weapons')"><span class="scheme-icon">⚔</span><b>СХЕМЫ ОРУЖИЯ</b><small>Боевые орудия и их эволюции</small></button>
+     <button class="scheme-card" onclick="schemes('passives')"><span class="scheme-icon">✧</span><b>ПАССИВКИ</b><small>Усиления и свойства героя</small></button>
+     <button class="scheme-card locked" disabled><span class="scheme-icon">🗺</span><b>КАРТА</b><small>Раздел пока запечатан</small><em>ЗАБЛОКИРОВАНО</em></button>
+    </div>
+    <button class="title-start" onclick="main()">НАЗАД В ГЛАВНОЕ МЕНЮ</button>
+   </div>`);
+  return;
+ }
+ const list=section==="weapons"?weapons:passives;
+ const title=section==="weapons"?"СХЕМЫ ОРУЖИЯ":"ПАССИВНЫЕ УСИЛЕНИЯ";
+ panel(`
+  <div class="schemes-screen">
+   <div class="title-kicker">Архив проклятых земель</div>
+   <h2>${title}</h2>
+   <div class="scheme-list">${list.map(item=>`<div class="scheme-entry"><b>${item[0]}</b><small>${item[1]} · ${item[2]}</small></div>`).join("")}</div>
+   <div class="scheme-note">Архив носит справочный характер. Схемы не меняют баланс и не открывают предметы в бою.</div>
+   <button class="title-start" onclick="schemes()">НАЗАД К РАЗДЕЛАМ</button>
+   <button class="full" onclick="main()">ГЛАВНОЕ МЕНЮ</button>
+  </div>`);
 }
 function heroSelect(){
  state="heroes";
