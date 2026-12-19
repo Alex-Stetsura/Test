@@ -365,22 +365,25 @@ function drawMorbiusBoss(e,x,y){
  rect(-17,-29,34,32,"#100e18");rect(-15,-27,30,27,cloak);rect(-20,-20,9,17,cloak);rect(11,-20,9,17,cloak);rect(-12,-27,24,7,phase===3?"#a43d58":"#75506c");rect(-8,-20,16,14,"#241725");
  rect(-11,-43,22,17,"#17111c");rect(-9,-42,18,14,"#c18a83");rect(-12,-45,24,8,"#17111d");rect(-9,-36,5,3,phase===3?"#ff3159":"#df4b68");rect(4,-36,5,3,phase===3?"#ff3159":"#df4b68");rect(-6,-28,12,3,"#4b1b2b");rect(-5,-28,3,2,"#f0d7d1");rect(3,-28,3,2,"#f0d7d1");
  rect(-19,-31,7,16,"#211725");rect(12,-31,7,16,"#211725");rect(-2,-24,4,8,"#c7a2a5");const swing=e.mAnim>0?Math.sin((.48-e.mAnim)*Math.PI/.48):Math.sin(anim*2)*.12;c.save();c.translate(13,-18);c.rotate(swing*1.35);rect(-2,-2,7,16,"#c18a83");rect(2,10,3,19,"#321b2a");rect(0,26,8,3,"#a9a0a9");c.restore();c.restore();glow(x,y-27,phase===3?54:34,phase===3?"#d52c59":"#9d3b70");
- rect(x-21,y-59,42,3,"#24131d");rect(x-21,y-59,42*e.hp/e.max,3,"#e84b68");
+ for(let i=0;i<3;i++){const part=clamp(e.hp/e.max*3-i,0,1);rect(x-24+i*17,y-62,15,4,"#24131d");rect(x-24+i*17,y-62,15*part,i===2?4:4,phase===3?"#ff3159":phase===2?"#d65a84":"#a95b9a");}
+ if(e.mWarn>0){c.save();c.globalAlpha=.5+.3*Math.sin(anim*20);c.strokeStyle="#ff365f";c.lineWidth=2;c.setLineDash([5,4]);c.beginPath();if(e.mPattern===2)c.arc(X(p.x),Y(p.y),145,0,Math.PI*2);else if(e.mPattern===1){for(let i=-1;i<=1;i++){const a=Math.atan2(p.y-e.y,p.x-e.x)+i*.24;c.moveTo(x,y);c.lineTo(x+Math.cos(a)*190,y+Math.sin(a)*190*.72);}}else{c.moveTo(x,y);c.lineTo(X(p.x),Y(p.y));}c.stroke();c.restore();}
+ if(phase===3){c.save();c.globalAlpha=.72;for(let i=0;i<2;i++){const a=anim*2.5+i*Math.PI;c.strokeStyle="#d83b61";c.lineWidth=3;c.beginPath();c.moveTo(x-9,y-22);c.quadraticCurveTo(x-42,y-48+Math.sin(a)*8,x-25,y-4);c.moveTo(x+9,y-22);c.quadraticCurveTo(x+42,y-48+Math.sin(a)*8,x+25,y-4);c.stroke();}c.restore();}
 }
 function startMorbiusEncounter(){
  if(morbiusFight||morbiusEncounterDone)return;morbiusFight=true;enemies=[];shots=[];enemyShots=[];poisonPools=[];boss=null;
- const base=(1900+p.damage*46+p.max*3.2)*diff[level][1];const e={x:morbiusPoint.x+38,y:morbiusPoint.y,hp:base,max:base,type:7,big:true,morbiusBoss:true,phase:1,speed:p.speed*.92+18,damage:18*diff[level][2],dead:false,hit:0,bladeCD:0,mAttackCD:1.4,mWarn:0,mAnim:0,mPattern:0,mMove:0};
+ const buildPower=1+Math.max(0,p.lv-1)*.035+Math.max(0,p.fire+p.bolt+p.blades+p.multi-4)*.07+(p.spear+p.poison+p.ice+p.gust+p.dragon)*.04+(p.evoFire?.12:0)+(p.evoBolt?.12:0)+(p.evoBlades?.12:0)+(p.evoMulti?.12:0);
+ const base=(1900+p.damage*46+p.max*3.2)*diff[level][1]*buildPower;const e={x:morbiusPoint.x+38,y:morbiusPoint.y,hp:base,max:base,type:7,big:true,morbiusBoss:true,phase:1,speed:p.speed*.92+18,damage:(18+p.max*.025+p.damage*.08)*diff[level][2],dead:false,hit:0,bladeCD:0,mAttackCD:1.4,mWarn:0,mAnim:0,mPattern:0,mMove:0};
  enemies.push(e);boss=e;spawnCD=999;soundtrack.setMode("boss");toast("☠ МОРБИУС ПРОСНУЛСЯ · ДУЭЛЬ НАЧАЛАСЬ");
 }
 function updateMorbiusBoss(e,dt,n){
  const nextPhase=e.hp/e.max<.34?3:e.hp/e.max<.67?2:1;if(nextPhase!==e.phase){e.phase=nextPhase;e.mAttackCD=.65;e.mWarn=0;e.mMove=0;toast(nextPhase===2?"МОРБИУС · ВТОРАЯ КРОВЬ":"МОРБИУС · ИСТИННЫЙ ОБЛИК");particle(e.x,e.y,nextPhase===3?"#ff3159":"#a94b92",35);}
  const dx=p.x-e.x,dy=p.y-e.y,angle=Math.atan2(dy,dx);e.mAnim=Math.max(0,(e.mAnim||0)-dt);e.mAttackCD-=dt;
  if(e.mWarn>0){e.mWarn-=dt;if(e.mWarn<=0){e.mWarn=0;e.mAnim=.48;
-  if(e.mPattern===0){if(dist(e,p)<92)takeDamage(30*diff[level][2]);particle(e.x,e.y,"#d92e59",24);}
+  if(e.mPattern===0){e.mMove=.28;if(dist(e,p)<58)takeDamage((e.phase===3?38:27)*diff[level][2]);particle(e.x,e.y,"#d92e59",24);}
   else if(e.mPattern===1){for(let i=-1;i<=1;i++){const a=angle+i*.24;enemyShots.push({x:e.x,y:e.y,vx:Math.cos(a)*190,vy:Math.sin(a)*190,life:2.5,damage:(e.phase===3?17:12)*diff[level][2]});}}
   else{if(dist(e,p)<145){takeDamage((e.phase===3?35:25)*diff[level][2]);p.x-=Math.cos(angle)*45;p.y-=Math.sin(angle)*45;}particle(p.x,p.y,"#a82a50",28);}
   e.mAttackCD=e.phase===1?2.45:e.phase===2?1.85:1.35;
- }}else if(e.mAttackCD<=0){e.mPattern=e.phase===1?Math.floor(Math.random()*2):Math.floor(Math.random()*3);e.mWarn=e.phase===3?.48:.72;if(e.mPattern===0){e.mMove=.28;e.mDashAngle=angle;}}
+ }}else if(e.mAttackCD<=0){e.mPattern=e.phase===1?Math.floor(Math.random()*2):Math.floor(Math.random()*3);e.mWarn=e.phase===3?.48:.72;if(e.mPattern===0)e.mDashAngle=angle;}
  if(e.mMove>0){const speed=e.phase===3?e.speed*3.4:e.speed*2.7;e.x+=Math.cos(e.mDashAngle)*speed*dt;e.y+=Math.sin(e.mDashAngle)*speed*dt;e.mMove=Math.max(0,e.mMove-dt);if(dist(e,p)<28){takeDamage((e.phase===3?34:24)*diff[level][2]);e.mMove=0;}}
  else{const gap=e.phase===1?82:e.phase===2?105:125;if(n>gap){e.x+=dx/(n||1)*e.speed*dt;e.y+=dy/(n||1)*e.speed*dt;}else if(n<gap-18){e.x-=dx/(n||1)*e.speed*.55*dt;e.y-=dy/(n||1)*e.speed*.55*dt;}}
 }
@@ -785,7 +788,7 @@ vx:0,vy:-24,life:.45
 
 if(e.hp<=0){
 e.dead=true;
-if(e.morbiusBoss){save.morbiusHero=true;morbiusEncounterDone=true;morbiusFight=false;boss=null;enemies=enemies.filter(o=>o!==e);enemyShots=[];save.awards.push(4);store();soundtrack.setMode("ambient");toast("☠ МОРБИУС ПОВЕРЖЕН · ВАМПИР ОТКРЫТ");return;
+if(e.morbiusBoss){save.morbiusHero=true;morbiusEncounterDone=true;morbiusFight=false;boss=null;enemies=enemies.filter(o=>o!==e);enemyShots=[];if(!save.awards.includes(4))save.awards.push(4);store();soundtrack.setMode("ambient");toast("☠ МОРБИУС ПОВЕРЖЕН · ВАМПИР ОТКРЫТ");return;
 }
 if(e.type===6){
  for(const ally of enemies){
@@ -1115,7 +1118,7 @@ if(!(e.frozen>0)){
  }else if(e.type===6){
   if(n<165){e.x-=vx*e.speed*.72*dt;e.y-=vy*e.speed*.72*dt;}
   else if(n>215){e.x+=vx*e.speed*.38*dt;e.y+=vy*e.speed*.38*dt;}
- }else if(n>size){
+ }else if(n>size&&!e.morbiusBoss){
   e.x+=vx*e.speed*dt;e.y+=vy*e.speed*dt;
  }
 }
@@ -1668,13 +1671,13 @@ if(x<-60||x>W+60||y<-60||y>H+65)continue;
 
 c.globalAlpha=e.hit>0?.35:e.type===1?.58:1;
 const enemyColors=["#bbb59b","#75b9c4","#ad3942","#74798d","#9e453c","#b08a55","#7869a9"];
-actor(x+(e.big&&e.lunge>0?Math.cos(e.specialAngle||0)*8:0),y-(e.big&&e.lunge>0?5:0),e.type,enemyColors[e.type]||"#9e453c",e.big?2.2:1);
+if(!e.morbiusBoss)actor(x+(e.big&&e.lunge>0?Math.cos(e.specialAngle||0)*8:0),y-(e.big&&e.lunge>0?5:0),e.type,enemyColors[e.type]||"#9e453c",e.big?2.2:1);
 c.globalAlpha=1;
 
 if(e.type===1)glow(x,y-12,17,"#6ce5ff");
 if(e.type===5)glow(x,y-14,22,"#ff9b48");
 if(e.type===6)glow(x,y-15,28,"#8c79e8");
-if(e.big)glow(x,y-30,55,"#ff3535");
+if(e.big&&!e.morbiusBoss)glow(x,y-30,55,"#ff3535");
 if(e.big&&e.attackAnim>0){
  const progress=1-e.attackAnim/.42;
  c.save();c.translate(x,y-8);c.globalAlpha=Math.min(1,e.attackAnim*2.7);
@@ -1687,7 +1690,7 @@ if(e.big&&e.attackAnim>0){
  c.restore();c.globalAlpha=1;
 }
 
-if(e.hp<e.max){
+if(e.hp<e.max&&!e.morbiusBoss){
 rect(x-10,y-(e.big?65:34),20,2,"#361e29");
 rect(x-10,y-(e.big?65:34),
 20*e.hp/e.max,2,"#e9534e");
