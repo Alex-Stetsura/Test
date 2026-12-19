@@ -429,12 +429,39 @@ const soundtrack = (() => {
  function playSfx(kind="normal",critical=false){
   if(!ctx||!enabled||!playing)return;
   const now=ctx.currentTime;
-  const presets={normal:[520,180,"triangle",.045,.075],fire:[150,65,"sawtooth",.055,.13],spear:[780,240,"sawtooth",.05,.11],poison:[360,95,"triangle",.04,.16],ice:[1150,420,"sine",.055,.19],gust:[240,70,"sawtooth",.05,.14],dragon:[190,520,"square",.035,.12],lightning:[1250,180,"sawtooth",.045,.16],melee:[310,105,"triangle",.045,.085]};
-  const q=presets[kind]||presets.normal,o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
-  o.type=q[2];o.frequency.setValueAtTime(q[0],now);o.frequency.exponentialRampToValueAtTime(Math.max(35,q[1]),now+q[4]);
-  f.type="lowpass";f.frequency.value=kind==="ice"?4200:kind==="poison"?900:2600;
-  const peak=q[3]*(critical?1.35:1);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(peak,now+.006);g.gain.exponentialRampToValueAtTime(.0001,now+q[4]+.025);
-  o.connect(f);f.connect(g);g.connect(master);o.start(now);o.stop(now+q[4]+.04);
+  // Each weapon has its own impact signature: transient, tonal body and decay.
+  const presets={
+   normal:{start:520,end:180,wave:"triangle",level:.035,dur:.085,filter:2100,second:0},
+   fire:{start:185,end:48,wave:"sawtooth",level:.048,dur:.19,filter:780,second:92},
+   spear:{start:980,end:310,wave:"triangle",level:.047,dur:.15,filter:5200,second:1480},
+   poison:{start:410,end:72,wave:"sine",level:.042,dur:.23,filter:1150,second:265},
+   ice:{start:1480,end:560,wave:"sine",level:.052,dur:.27,filter:6200,second:2140},
+   gust:{start:310,end:58,wave:"sawtooth",level:.036,dur:.2,filter:620,second:125},
+   dragon:{start:135,end:390,wave:"square",level:.04,dur:.17,filter:1450,second:72},
+   lightning:{start:1680,end:145,wave:"square",level:.05,dur:.13,filter:3900,second:430},
+   melee:{start:245,end:82,wave:"triangle",level:.05,dur:.105,filter:1050,second:390}
+  };
+  const q=presets[kind]||presets.normal;
+  const peak=q.level*(critical?1.32:1);
+  const makeVoice=(freq,end,wave,level,dur,filter,delay=0)=>{
+   const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+   const at=now+delay;
+   o.type=wave;
+   o.frequency.setValueAtTime(freq,at);
+   o.frequency.exponentialRampToValueAtTime(Math.max(28,end),at+dur);
+   f.type="lowpass";f.frequency.setValueAtTime(filter,at);
+   g.gain.setValueAtTime(.0001,at);
+   g.gain.exponentialRampToValueAtTime(level,at+.005);
+   g.gain.exponentialRampToValueAtTime(.0001,at+dur+.035);
+   o.connect(f);f.connect(g);g.connect(master);
+   o.start(at);o.stop(at+dur+.05);
+  };
+  makeVoice(q.start,q.end,q.wave,peak,q.dur,q.filter);
+  if(q.second)makeVoice(q.second,Math.max(35,q.second*.48),kind==="ice"||kind==="spear"?"sine":"triangle",peak*.34,q.dur*.72,Math.min(7000,q.filter*1.7),.008);
+  // A short, filtered crack gives lightning and fire a sharper contact.
+  if(kind==="lightning"||kind==="fire"){
+   makeVoice(kind==="lightning"?2600:720,kind==="lightning"?420:110,"sawtooth",peak*.2,.045,kind==="lightning"?5400:1500,.002);
+  }
  }
  function schedule(){clearInterval(timer);hit();timer=setInterval(hit,mode==="boss"?1250:themes[themeIndex].pulse);}
  function planTransition(){clearTimeout(transitionTimer);if(!playing||mode==="boss")return;
