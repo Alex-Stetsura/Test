@@ -66,8 +66,8 @@ p{line-height:1.55;margin:11px 0;color:#aeb0bc;font-size:13px}
 
 /* Main title screen: cinematic dark-fantasy presentation */
 #menu{background:radial-gradient(ellipse at 50% 18%,#55402a55 0%,#1b1925b8 34%,#070810f2 78%),linear-gradient(180deg,#080910e8,#080910f5)}
-#panel:has(.title-screen){width:min(560px,100%);padding:clamp(17px,4.5vw,27px);border-color:#756044;border-radius:4px;background:linear-gradient(155deg,#211f2af7 0%,#11121cf8 48%,#17141cf8 100%);box-shadow:0 28px 100px #000d,0 0 55px #b58b3b12,inset 0 0 35px #d6b36a08}
-#panel:has(.title-screen):before{inset:8px;border:1px solid #c8a66a30;border-radius:2px}
+#panel.title-mode{width:min(560px,100%);padding:clamp(17px,4.5vw,27px);border-color:#756044;border-radius:4px;background:linear-gradient(155deg,#211f2af7 0%,#11121cf8 48%,#17141cf8 100%);box-shadow:0 28px 100px #000d,0 0 55px #b58b3b12,inset 0 0 35px #d6b36a08}
+#panel.title-mode:before{inset:8px;border:1px solid #c8a66a30;border-radius:2px}
 .title-screen{position:relative}
 .title-kicker{display:flex;align-items:center;justify-content:center;gap:10px;color:#b9a17a;font-size:9px;font-weight:800;letter-spacing:.3em;text-transform:uppercase}
 .title-kicker:before,.title-kicker:after{content:"";height:1px;width:34px;background:linear-gradient(90deg,transparent,#a68a5b)}
@@ -226,8 +226,10 @@ toast("🏆 "+awards[i]+" +30");
 }
 
 function panel(html){
-$("panel").innerHTML=html;
-$("panel").scrollTop=0;
+const panelEl=$("panel");
+panelEl.classList.toggle("title-mode",html.includes("class=\"title-screen\""));
+panelEl.innerHTML=html;
+panelEl.scrollTop=0;
 $("menu").classList.remove("hidden");
 }
 
