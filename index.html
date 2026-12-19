@@ -58,13 +58,21 @@ p{line-height:1.55;margin:11px 0;color:#aeb0bc;font-size:13px}
 #pause{position:fixed;top:max(61px,calc(env(safe-area-inset-top) + 52px));right:14px;width:39px;height:39px;padding:0;border-radius:10px;background:#11141dc9;border-color:#ffffff30;color:#f0d5a0;font-size:17px;z-index:3;backdrop-filter:blur(5px)}
 #toast{position:fixed;top:20%;left:50%;transform:translateX(-50%);text-align:center;padding:12px 17px;background:#171824ed;border:1px solid #c09b5f;border-radius:9px;color:#ffdc94;z-index:10;pointer-events:none;width:max-content;max-width:90vw;box-shadow:0 10px 35px #0009;font-size:12px}
 #skills{display:none!important}
-#buildhud{position:fixed;z-index:2;top:max(108px,calc(env(safe-area-inset-top) + 99px));right:12px;width:min(205px,43vw);max-height:58vh;overflow:hidden;padding:9px;border:1px solid #786342;background:linear-gradient(155deg,#171923ed,#090b13e8);box-shadow:0 8px 26px #0009;pointer-events:none;text-shadow:0 1px 3px #000}
-.build-heading{font:bold 10px Georgia,serif;letter-spacing:.16em;color:#e3c58b;text-align:center;padding-bottom:7px;border-bottom:1px solid #554632}
-.build-section{margin-top:7px;text-align:left}.build-section>b{display:block;color:#9e927c;font-size:8px;letter-spacing:.16em;margin-bottom:4px}
-.build-item{display:flex;justify-content:space-between;gap:5px;padding:3px 4px;margin:2px 0;background:#ffffff08;border-left:2px solid #8e7148;font-size:9px;color:#ded8cd}.build-item em{font-style:normal;color:#e9c77f;font-weight:800;white-space:nowrap}
-.build-empty{font-size:9px;color:#85838a;padding:3px 4px}.build-map{margin-top:8px;padding:7px 6px;border:1px solid #786342;background:#2a241d66;text-align:left}
-.build-map span{display:block;font-size:8px;letter-spacing:.15em;color:#b9a17a}.build-map strong{display:block;margin-top:3px;font:bold 11px Georgia,serif;color:#f0d39a}
-@media(max-width:600px){#buildhud{top:max(105px,calc(env(safe-area-inset-top) + 96px));right:7px;width:min(158px,42vw);padding:7px;max-height:54vh}.build-heading{font-size:9px}.build-item{font-size:8px;padding:3px}.build-section>b,.build-map span{font-size:7px}.build-map strong{font-size:9px}}
+.pause-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:16px 0 12px}
+.pause-tabs button{padding:11px 4px;border-radius:4px;font-size:10px;letter-spacing:.04em}
+.pause-tabs button.selected{border-color:#d6b36a;background:linear-gradient(145deg,#40352b,#26232a);color:#ffe0a0}
+.pause-content{min-height:180px;max-height:48vh;overflow:auto;padding:12px;border:1px solid #514638;background:#0b0d16;border-radius:4px;text-align:left}
+.pause-content h3{font:bold 13px Georgia,serif;letter-spacing:.12em;color:#e3c58b;margin-bottom:10px}
+.pause-content .build-section{margin-top:12px}
+.pause-content .build-section>b{font-size:9px}
+.pause-content .build-item{font-size:12px;padding:7px 8px;margin:4px 0}
+.pause-content .build-empty{font-size:11px;padding:7px 3px}
+.pause-locked{min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#8f8990;gap:9px}
+.pause-locked strong{font:bold 17px Georgia,serif;letter-spacing:.12em;color:#b9a17a}
+.pause-locked span{font-size:11px;line-height:1.5;max-width:260px}
+.pause-actions{display:grid;gap:8px;margin-top:13px}
+.pause-actions button{width:100%;margin:0}
+.pause-exit{border-color:#70434a!important;color:#e7a2a2!important}
 #panel input[type=range]{accent-color:#d6b16e}
 #panel::-webkit-scrollbar{width:4px}
 #panel::-webkit-scrollbar-thumb{background:#776347;border-radius:4px}
@@ -145,7 +153,7 @@ p{line-height:1.55;margin:11px 0;color:#aeb0bc;font-size:13px}
 <button id="dash">РЫВОК</button>
 <button id="pause">Ⅱ</button>
 <div id="skills"></div>
-<div id="buildhud" class="hidden"><div class="build-heading">СБОРКА ГЕРОЯ</div><div class="build-section"><b>ОРУЖИЕ</b><div id="build-weapons"></div></div><div class="build-section"><b>ПАССИВКИ</b><div id="build-passives"></div></div><div class="build-map"><span>КАРТА</span><strong id="build-map-name">—</strong></div></div>
+
 <div id="toast" class="hidden"></div>
 
 <div id="menu">
@@ -465,7 +473,6 @@ evoFire:false,evoBolt:false,evoBlades:false,evoMulti:false,
 passives:{}
 };
 renderBuildHud();
-$("buildhud").classList.remove("hidden");
 
 enemies=[];shots=[];gems=[];fx=[];
 time=0;gold=0;kills=0;
@@ -1373,20 +1380,36 @@ ${win?"":`<p style="color:#e77373">
 function pause(){
 if(state!=="play")return;
 soundtrack.pause();
-
 state="pause";
 release();
-
-panel(`
+pauseTab("game");
+}
+function pauseTab(tab){
+if(state!=="pause")return;
+renderBuildHud();
+const tabs=[["game","ИГРА"],["build","ОРУЖИЕ И ПАССИВКИ"],["map","КАРТА"]];
+let content="";
+if(tab==="game"){
+content=`<h3>ТЕКУЩИЙ ЗАБЕГ</h3>
+<div class="build-item"><span>Время</span><em>${clock(time)}</em></div>
+<div class="build-item"><span>Уровень героя</span><em>${p.lv}</em></div>
+<div class="build-item"><span>Убийства</span><em>${kills}</em></div>
+<div class="build-item"><span>Золото в забеге</span><em>${Math.floor(gold)}</em></div>`;
+}else if(tab==="build"){
+content=`<h3>СБОРКА ГЕРОЯ</h3>
+<div class="build-section"><b>ОРУЖИЕ</b>${$("build-weapons").innerHTML}</div>
+<div class="build-section"><b>ПАССИВКИ</b>${$("build-passives").innerHTML}</div>`;
+}else{
+content=`<div class="pause-locked"><strong>◈ КАРТА ЗАБЛОКИРОВАНА</strong><span>Раздел карты пока закрыт. Здесь позже появятся сведения о найденных землях и доступных областях.</span></div>`;
+}
+panel(`<div class="eyebrow">GRIMBORN · ЗАБЕГ</div>
 <h2>ПАУЗА</h2>
-<p>${clock(time)}</p>
-<button class="full start" onclick="resume()">
-ПРОДОЛЖИТЬ
-</button>
-<button class="full" onclick="finish(false)">
-Покинуть забег (−30%)
-</button>
-`);
+<div class="pause-tabs">${tabs.map(([id,label])=>`<button class="${tab===id?"selected":""}" onclick="pauseTab('${id}')">${label}</button>`).join("")}</div>
+<div class="pause-content">${content}</div>
+<div class="pause-actions">
+<button class="full start" onclick="resume()">ПРОДОЛЖИТЬ</button>
+<button class="full pause-exit" onclick="main()">ВЫЙТИ В ГЛАВНОЕ МЕНЮ</button>
+</div>`);
 }
 
 function resume(){
