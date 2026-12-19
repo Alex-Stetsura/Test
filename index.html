@@ -389,7 +389,7 @@ const soundtrack = (() => {
  }
  function schedule(){clearInterval(timer);hit();timer=setInterval(hit,mode==="boss"?1850:themes[themeIndex].pulse);}
  function planTransition(){clearTimeout(transitionTimer);if(!playing||mode==="boss")return;
-  transitionTimer=setTimeout(()=>{if(!playing||mode==="boss")return;crossfadeTheme();},300000);
+  transitionTimer=setTimeout(()=>{if(!playing||mode==="boss")return;crossfadeTheme();},180000);
  }
  function crossfadeTheme(){
   if(!ctx||!playing||!enabled)return;
@@ -401,7 +401,7 @@ const soundtrack = (() => {
   buses[old].gain.setValueAtTime(buses[old].gain.value,now);buses[old].gain.linearRampToValueAtTime(0,now+12);
   schedule();planTransition();
  }
- function start(next){init();if(!ctx)return;mode=next||"ambient";playing=true;step=0;ctx.resume();
+ function start(next){init();if(!ctx)return;mode=next||"ambient";themeIndex=(themeIndex+1)%themes.length;playing=true;step=0;ctx.resume();
   buses[0].gain.setValueAtTime(.72,ctx.currentTime);buses[1].gain.setValueAtTime(0,ctx.currentTime);active=0;
   schedule();if(mode!=="boss")planTransition();
  }
