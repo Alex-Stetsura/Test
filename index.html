@@ -373,38 +373,52 @@ const soundtrack = (() => {
  }
  function hit(){
   if(!ctx||!enabled||!playing)return;
-  const theme=themes[themeIndex],bar=Math.floor(step/4),root=theme.roots[bar%theme.roots.length],t=ctx.currentTime,b=active;
-  const degree=theme.motif[step%theme.motif.length],tone=theme.scale[degree%theme.scale.length];
-  note(b,root*.5,theme.pulse/500,""+theme.bass,.065,t,theme.colour===4?210:340);
-  if(step%theme.rhythm===0)note(b,root,theme.pulse/650,theme.lead,.018,t+.12,theme.colour===3?1450:780);
-  if(step%2===0)note(b,root*tone,theme.pulse/850,theme.lead,.014,t+.28,theme.colour===1?1250:980);
-  if(step%4===0)note(b,root*2*theme.scale[(degree+2)%theme.scale.length],2.7,"triangle",.008,t+.55,theme.colour===5?1700:1100);
-  // Give every area its own audible musical identity, not just a different melody.
-  const accent=step%4;
+  const theme=themes[themeIndex],i=step%8,bar=Math.floor(step/4),root=theme.roots[bar%theme.roots.length],t=ctx.currentTime,b=active;
+  const degree=theme.motif[i],tone=theme.scale[degree%theme.scale.length];
+  // Six arrangements with deliberately different rhythm, register and harmonic density.
   if(theme.colour===0){
-   if(accent===0)note(b,root*.75,3.4,"sine",.035,t+.18,260);
-   if(accent===2)note(b,root*3,1.8,"triangle",.018,t+.35,1900);
+   // Ashen Keep: slow, solemn organ-like chords.
+   note(b,root*.5,4.8,"sine",.075,t,260);
+   if(i%2===0){note(b,root,3.8,"triangle",.034,t+.12,520);note(b,root*1.5,3.4,"sine",.025,t+.18,900);}
+   if(i===0||i===4)note(b,root*2,4.2,"triangle",.021,t+.42,1450);
+   if(i===6)note(b,root*tone,2.4,"sine",.018,t+.25,1100);
   }else if(theme.colour===1){
-   if(accent===0||accent===2)note(b,root*4,2.1,"sine",.025,t+.08,2600);
-   if(accent===1)note(b,root*1.5,2.8,"triangle",.012,t+.4,1500);
+   // Sunken Cathedral: bright, sparse bell-like arpeggios over a soft drone.
+   note(b,root*.5,4.2,"sine",.044,t,330);
+   note(b,root*tone*2,2.1,"sine",.043,t+.08,3000);
+   if(i%2===1)note(b,root*3*theme.scale[(degree+2)%8],1.7,"triangle",.027,t+.28,3600);
+   if(i===0||i===3||i===6)note(b,root*4,2.8,"sine",.022,t+.5,4200);
   }else if(theme.colour===2){
-   note(b,root*(accent===0?1.5:0.5),1.25,"sawtooth",.025,t+.05,accent===0?520:180);
-   if(accent===2)note(b,root*2.5,1.1,"square",.012,t+.2,1200);
+   // The Hollow March: driving, clipped low pulses and a hard rhythmic accent.
+   note(b,root*.5,1.05,"sawtooth",.064,t,210);
+   if(i%2===0)note(b,root,0.8,"square",.032,t+.06,620);
+   if(i%4===0)note(b,root*2,1.0,"square",.026,t+.18,1150);
+   if(i===2||i===6)note(b,root*1.5,1.1,"sawtooth",.022,t+.12,850);
+   note(b,root*tone,1.25,"triangle",.018,t+.35,1300);
   }else if(theme.colour===3){
-   if(accent===0)note(b,root*1.25,4.2,"sawtooth",.022,t+.1,430);
-   if(accent===2)note(b,root*2,3.2,"triangle",.018,t+.3,2100);
+   // Forgotten Throne: wide sustained cinematic pads and a slow high counterline.
+   note(b,root*.5,6.2,"sawtooth",.036,t,520);
+   note(b,root*.75,5.6,"triangle",.032,t+.15,780);
+   if(i===0||i===4)note(b,root*1.5,5.0,"sine",.028,t+.3,1250);
+   if(i%2===0)note(b,root*tone*2,3.2,"triangle",.021,t+.55,2200);
   }else if(theme.colour===4){
-   note(b,root*.25,3.8,"sawtooth",.045,t,145);
-   if(accent===2)note(b,root*1.5,2.4,"triangle",.018,t+.22,650);
+   // The Black Reliquary: sub-bass dread, irregular knocks and dissonant upper notes.
+   note(b,root*.25,3.4,"sawtooth",.085,t,150);
+   if(i===0||i===3||i===7)note(b,root*.5,1.15,"square",.038,t+.08,260);
+   if(i===2||i===6)note(b,root*1.42,2.2,"sawtooth",.025,t+.22,700);
+   if(i===4)note(b,root*2.1,1.6,"triangle",.021,t+.1,1250);
   }else{
-   if(accent===0||accent===2)note(b,root*3*theme.scale[(degree+3)%theme.scale.length],1.7,"sawtooth",.018,t+.1,2100);
-   if(accent===1)note(b,root*.5,2.2,"sine",.028,t+.28,240);
+   // Crown of Cinders: quicker, rising arpeggio with bright metallic upper voices.
+   note(b,root*.5,2.4,"triangle",.042,t,420);
+   note(b,root*tone*2,1.45,"sawtooth",.031,t+.04,2100);
+   note(b,root*theme.scale[(degree+2)%8]*3,1.25,"triangle",.028,t+.24,3400);
+   if(i%2===0)note(b,root*4,1.15,"sine",.023,t+.42,4200);
+   if(i===7)note(b,root,2.2,"sawtooth",.026,t+.1,850);
   }
   if(mode==="boss"){
-   const m=theme.scale[(step+(theme.colour*2))%theme.scale.length];
-   note(b,root*m,2.8,"sawtooth",.025,t+.15,1050);
-   if(step%2===0)note(b,root*2,2.2,"triangle",.032,t+.35,720);
-   if(step%4===0)note(b,root*.25,1.5,"sawtooth",.045,t,180);
+   note(b,root*.25,1.9,"sawtooth",.07,t,190);
+   if(i%2===0)note(b,root*1.5,1.5,"square",.035,t+.12,900);
+   if(i%4===0)note(b,root*2,2.0,"triangle",.028,t+.28,1500);
   }
   step++;
  }
