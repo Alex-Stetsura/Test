@@ -58,6 +58,7 @@ p{line-height:1.55;margin:11px 0;color:#aeb0bc;font-size:13px}
 #ultimate{position:fixed;left:19px;bottom:max(27px,env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#62407d,#24152f 72%);border:1px solid #c18ae8;color:#f0d7ff;font-size:10px;letter-spacing:.04em;box-shadow:0 7px 24px #0009,inset 0 1px #ffffff30;z-index:3}
 #ultimate:after{content:"";position:absolute;inset:5px;border:1px solid #e0b5ff44;border-radius:50%}
 #pause{position:fixed;top:max(61px,calc(env(safe-area-inset-top) + 52px));right:14px;width:39px;height:39px;padding:0;border-radius:10px;background:#11141dc9;border-color:#ffffff30;color:#f0d5a0;font-size:17px;z-index:3;backdrop-filter:blur(5px)}
+#mapOpen{position:fixed;top:max(61px,calc(env(safe-area-inset-top) + 52px));left:14px;padding:10px 12px;border-radius:9px;background:#11141de8;border-color:#b99a61;color:#f0d5a0;font-size:10px;z-index:3;backdrop-filter:blur(5px)}
 #toast{position:fixed;top:20%;left:50%;transform:translateX(-50%);text-align:center;padding:12px 17px;background:#171824ed;border:1px solid #c09b5f;border-radius:9px;color:#ffdc94;z-index:10;pointer-events:none;width:max-content;max-width:90vw;box-shadow:0 10px 35px #0009;font-size:12px}
 #skills{display:none!important}.pause-tabs{display:grid;grid-template-columns:1fr 1.5fr;gap:7px;margin:0 0 15px}.pause-tabs button{padding:11px 5px;font-size:9px;letter-spacing:.07em}.pause-build-section{margin:16px 0 8px;text-align:left;color:#c5b28d;font-size:9px;font-weight:800;letter-spacing:.2em}.pause-build-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.pause-build-card{padding:10px;border:1px solid #45404a;background:#0c0e17;text-align:left}.pause-build-card b,.pause-build-card strong,.pause-build-card small{display:block}.pause-build-card b{font:bold 12px Georgia,serif;color:#e4d0a6}.pause-build-card strong{margin-top:5px;color:#f0c77c;font-size:13px}.pause-build-card small{margin-top:4px;color:#9696a1;font-size:9px;line-height:1.4}.pause-passives{display:grid;grid-template-columns:1fr 1fr;gap:5px}.pause-passives div{display:flex;justify-content:space-between;gap:6px;padding:8px;border:1px solid #343440;background:#0c0e17;font-size:10px}.pause-passives span{color:#aaa9b1}.pause-passives b{color:#e6c98e;white-space:nowrap}@media(max-width:390px){.pause-passives div{font-size:9px;padding:7px 5px}.pause-build-card{padding:8px}}
 #panel input[type=range]{accent-color:#d6b16e}
@@ -127,6 +128,7 @@ p{line-height:1.55;margin:11px 0;color:#aeb0bc;font-size:13px}
 <button id="dash">РЫВОК</button>
 <button id="ultimate" class="hidden" onclick="ultimate()">МОРБИУС</button>
 <button id="pause">Ⅱ</button>
+<button id="mapOpen" class="hidden" onclick="openWorldMap()">🗺 КАРТА</button>
 <div id="skills"></div>
 <div id="toast" class="hidden"></div>
 
@@ -397,7 +399,7 @@ function updateMorbiusBoss(e,dt,n){
  if(e.mMove>0){const speed=e.phase===3?e.speed*3.4:e.speed*2.7;e.x+=Math.cos(e.mDashAngle)*speed*dt;e.y+=Math.sin(e.mDashAngle)*speed*dt;e.mMove=Math.max(0,e.mMove-dt);if(dist(e,p)<28){takeDamage((e.phase===3?34:24)*diff[level][2]);e.mMove=0;}}
  else{const gap=e.phase===1?82:e.phase===2?105:125;if(n>gap){e.x+=dx/(n||1)*e.speed*dt;e.y+=dy/(n||1)*e.speed*dt;}else if(n<gap-18){e.x-=dx/(n||1)*e.speed*.55*dt;e.y-=dy/(n||1)*e.speed*.55*dt;}}
 }
-function worldMap(){
+function worldMap(returnToGame=false){
  if(!save.mapChart){toast("Сначала купи карту в магазине");return;}
  panel(`<div class="title-kicker">Разведка · Первая локация</div><h2>ЛЕС ПРОКЛЯТЫХ</h2>
  <p>Первая метка — След крови. До тайников и пасхалок предстоит долгий путь: около 3–4 минут непрерывного движения в одну сторону.</p>
@@ -410,7 +412,11 @@ function worldMap(){
  <div style="position:absolute;right:18%;top:25%;font-size:23px;color:#c5a6d9">?</div>
  <div style="position:absolute;right:24%;bottom:16%;font-size:23px;color:#c5a6d9">?</div>
  <div style="position:absolute;left:8%;bottom:8%;font-size:9px;color:#a9b4a0">НЕИЗВЕДАННАЯ ЗЕМЛЯ</div></div>
- <p class="gold">След крови · подойди к знаку в Лесу проклятых, чтобы раскрыть тайну.</p><button class="full" onclick="main()">НАЗАД</button>`);
+ <p class="gold">След крови · подойди к знаку в Лесу проклятых, чтобы раскрыть тайну.</p>${returnToGame?'<button class="full start" onclick="resume()">ВЕРНУТЬСЯ В ИГРУ</button>':'<button class="full" onclick="main()">НАЗАД</button>'}`);
+}
+function openWorldMap(){
+ if(state!=="play")return;
+ soundtrack.pause();state="pause";release();worldMap(true);
 }
 function bestiary(){
  if(!save.bestiary){panel(`<h2>БЕСТИАРИЙ ЗАКРЫТ</h2><p>Купи Бестиарий в магазине, чтобы вести летопись поверженных существ.</p><button class="full" onclick="shop()">В МАГАЗИН</button><button class="full" onclick="main()">НАЗАД</button>`);return;}
@@ -1961,6 +1967,7 @@ store();
 let last=performance.now();
 
 function loop(now){
+$("mapOpen").classList.toggle("hidden",!save.mapChart||state!=="play");
 let dt=Math.min(.045,(now-last)/1000);
 last=now;
 
