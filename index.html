@@ -107,6 +107,8 @@ p{line-height:1.55;margin:11px 0;color:#aeb0bc;font-size:13px}
 .title-bottom{margin:13px 0 0;padding-top:10px;border-top:1px solid #3a3430;color:#8f8a86;font-size:9px;letter-spacing:.1em;line-height:1.7}
 @media(max-width:390px){.title-emblem{width:62px;height:62px}.title-emblem span{font-size:30px}.title-hero{min-height:103px!important}.title-heroes{gap:5px}.title-hero b{font-size:11px}.title-secondary button{font-size:8px!important}}
 
+
+#panel:has(.hero-select-screen){width:min(760px,100%)}.hero-current{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #554832;background:#0d0e17;border-radius:4px;text-align:left}.hero-current-symbol{font-size:30px;color:#d9b36f}.hero-current div{flex:1;min-width:0}.hero-current b,.hero-current small{display:block}.hero-current b{font: bold 16px Georgia,serif;color:#f0d39a}.hero-current small{font-size:10px;color:#aaa5a2;margin-top:4px}.hero-current button{font-size:9px;padding:9px 10px;border-color:#92764b}.hero-select-screen h2{margin:12px 0 5px}.hero-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:15px 0;text-align:center}.hero-card{min-height:112px;padding:10px 6px!important;border-radius:3px!important;background:linear-gradient(155deg,#292631,#12141e)!important;border-color:#49434a!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.hero-card.selected{border-color:#d6b36a!important;box-shadow:inset 0 -3px #d6b36a,0 0 18px #c39a4b20!important}.hero-card-symbol{font-size:23px;color:#e0c58e}.hero-card b{font: bold 13px Georgia,serif}.hero-card small{font-size:9px!important;line-height:1.35;color:#aaa5a2!important}.hero-card em{font-style:normal;font-size:8px;letter-spacing:.13em;color:#d3b77f;margin-top:3px}.hero-card.locked{opacity:.42;filter:grayscale(.8)}.hero-card.locked em{color:#85858e}@media(max-width:390px){.hero-grid{gap:5px}.hero-card{min-height:103px;padding:7px 3px!important}.hero-card b{font-size:11px}.hero-card small{font-size:8px!important}.hero-current{gap:7px;padding:8px}.hero-current button{font-size:8px;padding:8px 6px}}
 </style>
 </head>
 <body>
@@ -175,10 +177,11 @@ localStorage.setItem("cb03",JSON.stringify(save));
 }
 
 const heroes=[
-["Рыцарь",150,22,73,.48,"#a43b47"],
+["Варвар",155,25,68,.62,"#a45b35"],
 ["Некромант",90,30,78,.52,"#884db2"],
 ["Охотница",110,16,93,.31,"#42845e"]
 ];
+const lockedHeroes=["Палач","Берсерк","Проклятый рыцарь","Ведьма","Паладин","Дуэлянт","Шаман","Кровопийца","Стрелок","Монах","Повелительница теней","Изгнанник"];
 
 const diff=[
 ["Странник",.75,.75,.8],
@@ -260,15 +263,8 @@ panel(`
   <span>◈ ${save.gold} золота</span>
   <span>✦ ${save.awards.length}/10 трофеев</span>
  </div>
- <div class="title-section">Изберите героя</div>
- <div class="title-heroes">
- ${heroes.map((h,i)=>`
- <button class="title-hero ${hero===i?"selected":""}" onclick="hero=${i};main()">
-  <span class="hero-symbol">${["⚔","✧","➶"][i]}</span>
-  <b>${h[0]}</b>
-  <small>${heroInfo[i][1]}</small>
- </button>`).join("")}
- </div>
+ <div class="title-section">Избранный воин</div>
+ <div class="hero-current"><span class="hero-current-symbol">${["⚒","✧","➶"][hero]}</span><div><b>${heroes[hero][0]}</b><small>${heroInfo[hero][1]}</small></div><button onclick="heroSelect()">СМЕНИТЬ ГЕРОЯ</button></div>
  <div class="title-traits"><strong>${heroInfo[hero][0]}:</strong> ${heroInfo[hero][2]} <span style="color:#817b76">·</span> HP ${heroes[hero][1]} <span style="color:#817b76">·</span> Урон ${heroes[hero][2]}</div>
  <div class="title-section">Уровень угрозы</div>
  <div class="title-difficulties">
@@ -296,6 +292,14 @@ panel(`
  <div class="title-bottom">РЕКОРД · ${clock(save.best)}　 /　 УБИЙСТВ · ${save.kills}<br>ВЕРСИЯ 0.3.2 · ПУТЬ НЕВОЗВРАТЕН</div>
 </div>
 `);
+}
+function heroSelect(){
+ state="heroes";
+ const descriptions=["Ближний бой · широкие размашистые удары","Тёмная магия · высокий урон","Скорость · ловкость"];
+ const symbols=["⚒","✧","➶"];
+ let cards=heroes.map((v,i)=>({name:v[0],desc:descriptions[i],symbol:symbols[i],index:i,open:true}));
+ lockedHeroes.forEach((name,i)=>cards.push({name,desc:"Герой пока недоступен",symbol:"🔒",index:i+3,open:false}));
+ panel('<div class="hero-select-screen"><div class="title-kicker">Избранники проклятых земель</div><h2>ГЕРОИ</h2><p>Три воина готовы вступить в бой. Остальные откроются в будущих испытаниях.</p><div class="hero-grid">'+cards.map(v=>'<button class="hero-card '+(v.open?(hero===v.index?'selected':''):'locked')+'" '+(v.open?'onclick="hero='+v.index+';heroSelect()"':'disabled')+'><span class="hero-card-symbol">'+v.symbol+'</span><b>'+v.name+'</b><small>'+v.desc+'</small><em>'+(v.open?(hero===v.index?'ВЫБРАН':'ДОСТУПЕН'):'ЗАБЛОКИРОВАН')+'</em></button>').join('')+'</div><button class="title-start" onclick="main()">НАЗАД В ГЛАВНОЕ МЕНЮ</button></div>');
 }
 function shop(){
 let items=[
@@ -563,6 +567,18 @@ victory();
 }
 
 function shoot(e,fire=false){
+if(hero===0&&!fire){
+ const angle=Math.atan2(e.y-p.y,e.x-p.x),radius=112,halfArc=1.18;
+ const targets=enemies.filter(o=>{
+  if(o.dead)return false;
+  const dx=o.x-p.x,dy=o.y-p.y,distance=Math.hypot(dx,dy);
+  const delta=Math.atan2(Math.sin(Math.atan2(dy,dx)-angle),Math.cos(Math.atan2(dy,dx)-angle));
+  return distance<=radius&&Math.abs(delta)<=halfArc;
+ });
+ attackTimer=anim+.27;
+ for(const target of targets){hit(target,p.damage*(target.big ? 0.78 : 1));particle(target.x,target.y,"#d8a45c",4);}
+ return;
+}
 let angle=Math.atan2(e.y-p.y,e.x-p.x);
 let count=fire?p.fire:p.multi;
 
