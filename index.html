@@ -228,7 +228,7 @@ let p={x:0,y:0,inv:0};
 let enemies=[],shots=[],enemyShots=[],gems=[],fx=[],lights=[],poisonPools=[];
 let keys={},stick=null,mx=0,my=0;
 let time=0,anim=0,gold=0,kills=0;
-let spawnCD=0,nextBoss=180,boss=null,bossSpawnCount=0,altar;
+let spawnCD=0,nextBoss=180,boss=null,bossSpawnCount=0,altar,nextAltarRoll=60;
 let toastTimer;
 let screenShake=0;
 let soulCache=null;
@@ -400,6 +400,11 @@ function updateMorbiusBoss(e,dt,n){
  else{const gap=e.phase===1?82:e.phase===2?105:125;if(n>gap){e.x+=dx/(n||1)*e.speed*dt;e.y+=dy/(n||1)*e.speed*dt;}else if(n<gap-18){e.x-=dx/(n||1)*e.speed*.55*dt;e.y-=dy/(n||1)*e.speed*.55*dt;}}
 }
 function worldMap(returnToGame=false){
+ const playerMapX=320,playerMapY=205;
+ const altarVisible=!!(altar&&!altar.used);
+ const altarMapX=altarVisible?clamp(playerMapX+(altar.x-p.x)*.34,42,598):0;
+ const altarMapY=altarVisible?clamp(playerMapY+(altar.y-p.y)*.34,42,368):0;
+ const mapRoute=altarVisible?`<path class="route" d="M${playerMapX} ${playerMapY} L${altarMapX} ${altarMapY}" fill="none" stroke="#e0c27e" stroke-width="2.5"/>`:"";
  panel(`<style>
  .atlas-wrap{position:relative;margin:14px 0 12px;border:1px solid #9a8054;background:#18211e;overflow:hidden;box-shadow:0 12px 32px #0009,inset 0 0 35px #000b}
  .atlas-map{display:block;width:100%;height:auto;min-height:270px}
@@ -442,20 +447,20 @@ function worldMap(returnToGame=false){
   <g class="mist"><ellipse cx="145" cy="210" rx="125" ry="62" fill="url(#atlasFog)"/><ellipse cx="450" cy="170" rx="145" ry="72" fill="url(#atlasFog)"/></g>
   <g class="mist m2"><ellipse cx="340" cy="340" rx="155" ry="55" fill="url(#atlasFog)"/></g>
   <path d="M115 315C165 265 205 240 260 220S355 174 390 135S480 90 540 115" fill="none" stroke="#d7bc7c" stroke-opacity=".18" stroke-width="8"/>
-  <path class="route" d="M115 315C165 265 205 240 260 220S355 174 390 135S480 90 540 115" fill="none" stroke="#e0c27e" stroke-width="2.5"/>
+  ${mapRoute}
   <g fill="#d9c18a" font-family="Georgia,serif" font-size="13" letter-spacing="1"><text x="54" y="46">СТАРЫЙ ТРАКТ</text><text x="430" y="54">ЗАБЫТЫЕ ЗЕМЛИ</text><text x="25" y="390" font-size="10" opacity=".7">НЕИЗВЕДАННАЯ ТЕРРИТОРИЯ</text></g>
-  <g transform="translate(260 220)"><circle class="pulse" r="13" fill="none" stroke="#f1ca78" stroke-width="2"/><circle class="pulse delay" r="13" fill="none" stroke="#f1ca78" stroke-width="2"/><path d="M0-12l9 12-9 12-9-12z" fill="#d9b66d" stroke="#fff0bd"/><text x="15" y="4" fill="#f3d89a" font-size="12">АЛТАРЬ</text></g>
+  ${altarVisible?`<g transform="translate(${altarMapX} ${altarMapY})"><circle class="pulse" r="13" fill="none" stroke="#f1ca78" stroke-width="2"/><circle class="pulse delay" r="13" fill="none" stroke="#f1ca78" stroke-width="2"/><path d="M0-12l9 12-9 12-9-12z" fill="#d9b66d" stroke="#fff0bd"/><text x="15" y="4" fill="#f3d89a" font-size="12">АЛТАРЬ</text></g>`:""}
   <g transform="translate(115 315)"><circle r="8" fill="#c6a5d6" opacity=".18"/><circle class="pulse" r="8" fill="none" stroke="#d4a9e8" stroke-width="2"/><path d="M0-10l8 14h-16z" fill="#d4a9e8" stroke="#f4dcff"/><text x="13" y="4" fill="#e2c7ee" font-size="12">СЛЕД КРОВИ</text></g>
   <g transform="translate(390 135)"><circle class="pulse delay" r="10" fill="none" stroke="#a5b7a0" stroke-width="2"/><text x="-5" y="5" fill="#d0d5bd" font-size="23">?</text></g>
   <g transform="translate(540 115)"><circle class="pulse" r="10" fill="none" stroke="#a5b7a0" stroke-width="2"/><text x="-5" y="5" fill="#d0d5bd" font-size="23">?</text></g>
-  <g class="traveller" transform="translate(185 255)" filter="url(#atlasGlow)"><circle r="5" fill="#f0d18a"/><path d="M0-13l4 8-4 5-4-5z" fill="#fff1bc"/></g>
+  <g class="traveller" transform="translate(${playerMapX} ${playerMapY})" filter="url(#atlasGlow)"><circle r="7" fill="#f0d18a"/><path d="M0-16l5 10-5 6-5-6z" fill="#fff1bc"/><text x="13" y="4" fill="#fff0bd" font-size="12">ТЫ</text></g>
   <g class="compass" transform="translate(585 330)"><circle r="28" fill="#101817" fill-opacity=".72" stroke="#bca475"/><path d="M0-22L6 0 0 22-6 0z" fill="#d9c28d"/><path d="M-22 0L0-6 22 0 0 6z" fill="#66776c"/><circle r="4" fill="#f2d89e"/></g>
   <text x="585" y="292" text-anchor="middle" fill="#d7c49b" font-size="12" font-family="Georgia">N</text>
   <rect x="8" y="8" width="624" height="394" fill="none" stroke="#a58a5a" stroke-opacity=".7" stroke-width="2"/><rect x="14" y="14" width="612" height="382" fill="none" stroke="#d3bd8b" stroke-opacity=".18"/>
  </svg>
  <div class="atlas-legend"><span><i class="atlas-dot" style="background:#d4a9e8;color:#d4a9e8"></i>СЕКРЕТ</span><span><i class="atlas-dot" style="background:#d9b66d;color:#d9b66d"></i>АЛТАРЬ</span><span><i class="atlas-dot" style="background:#f0d18a;color:#f0d18a"></i>ТВОЙ ПУТЬ</span><span><i class="atlas-dot" style="background:#a5b7a0;color:#a5b7a0"></i>НЕИЗВЕДАНО</span></div>
  </div>
- <p class="gold">След крови · подойди к знаку в Лесу проклятых, чтобы раскрыть тайну.</p>
+ <p class="gold">Твоя позиция отмечена в центре карты. ${altarVisible?`Алтарь отмечен золотым знаком; линия показывает направление к нему.`:`Сейчас активного алтаря нет. Новое место появится после случайного события.`}</p>
  <p class="atlas-note">Карта схематичная: пунктир показывает ориентир маршрута, а не точную геометрию мира. Неизведанные метки пока обозначают будущие места для секретов.</p>
  ${returnToGame?'<button class="full start" onclick="resume()">ВЕРНУТЬСЯ В ИГРУ</button>':'<button class="full" onclick="main()">НАЗАД</button>'}`);
 }
@@ -697,7 +702,7 @@ enemies=[];shots=[];enemyShots=[];gems=[];fx=[];
 time=0;gold=0;kills=0;
 soulCache=save.pendingSoul?{x:save.pendingSoul.x,y:save.pendingSoul.y,gold:save.pendingSoul.gold}:null;
 spawnCD=0;nextBoss=180;boss=null;bossSpawnCount=0;
-altar={x:240,y:-190,used:false};
+altar={x:240,y:-190,used:false};nextAltarRoll=60;
 
 release();
 state="play";
@@ -1059,6 +1064,7 @@ function update(dt){
 if(state!=="play")return;
 
 time+=dt;
+if(!altar&&time>=nextAltarRoll){nextAltarRoll=time+60;if(Math.random()<.09){const a=rnd(0,Math.PI*2),r=rnd(115,175);altar={x:p.x+Math.cos(a)*r,y:p.y+Math.sin(a)*r,used:false};toast("НОВЫЙ АЛТАРЬ ОБНАРУЖЕН");}}
 if(save.morbius&&!p.ultimateReady){p.ultimateCharge=(p.ultimateCharge||0)+dt;if(p.ultimateCharge>=120){p.ultimateCharge=120;p.ultimateReady=true;toast("СВИТОК МОРБИУСА ЗАРЯЖЕН");}}
 const goldPerRun=[100,150,200][level]||100;
 gold+=goldPerRun*(save.midas?1.4:1)*dt/1800;
@@ -1304,13 +1310,13 @@ if(soulCache&&dist(p,soulCache)<23){
  save.pendingSoul=null;soulCache=null;store();toast("КАМЕНЬ ДУШИ: ВОЗВРАЩЕНО "+recovered+" ЗОЛОТА");
 }
 if(!morbiusEncounterDone&&!morbiusFight&&dist(p,morbiusPoint)<48)startMorbiusEncounter();
-if(!altar.used&&dist(p,altar)<25){
+if(altar&&!altar.used&&dist(p,altar)<25){
 altar.used=true;
 p.hp=p.max;
 p.damage*=1.15;
-gold+=100*(save.midas?1.4:1);
+gold+=20*(save.midas?1.4:1);
 award(4);
-particle(altar.x,altar.y,"#c481ff",30);
+particle(altar.x,altar.y,"#c481ff",30);altar=null;
 }
 
 enemies=enemies.filter(e=>!e.dead);
