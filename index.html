@@ -1326,16 +1326,26 @@ r(14,9,3,2,"#ffbf68");
 r(19,9,3,2,"#ffbf68");
 }
 if(type===5){
- // Archer: dark hood, rust-red cloak, clearly visible bow and quiver.
+ // Archer: hooded leather scout with a large, unmistakable curved bow.
  r(7,3,18,13,"#211b25");r(10,1,12,5,"#10121b");
- r(6,12,20,10,"#8a432c");r(9,15,14,9,"#5a3029");
+ r(6,12,20,10,"#713b2c");r(9,15,14,9,"#4c2928");
  r(4,11,5,5,"#bd8751");r(23,11,5,5,"#bd8751");
- r(7,17,5,7,"#c39a58");r(22,17,5,7,"#c39a58");
- // Tall curved bow and bright arrow on the right side.
- r(28,5,2,22,"#d8b36b");r(26,4,2,3,"#d8b36b");r(26,25,2,3,"#d8b36b");
- r(29,13,9,2,"#ead9aa");r(36,11,3,2,"#ead9aa");
+ r(8,17,5,8,"#9c7047");r(20,17,5,8,"#9c7047");
+ // Quiver and several visible arrow shafts on the back.
+ r(4,5,3,15,"#5b3928");r(3,3,5,3,"#c69b58");
+ r(5,1,1,4,"#ead9aa");r(7,2,1,4,"#ead9aa");r(9,3,1,4,"#ead9aa");
+ // Curved bow is drawn as a long arc, not a straight sword-like bar.
+ c.save();
+ c.strokeStyle="#d8b36b";c.lineWidth=2.8;c.lineCap="round";
+ c.beginPath();c.moveTo(27,-25);c.quadraticCurveTo(43,-14,27,-1);c.stroke();
+ c.strokeStyle="#f1dfb6";c.lineWidth=1;
+ c.beginPath();c.moveTo(27,-25);c.lineTo(27,-1);c.stroke();
+ // Nocked arrow, with a distinct triangular arrowhead.
+ c.strokeStyle="#ead9aa";c.lineWidth=1.8;
+ c.beginPath();c.moveTo(15,-14);c.lineTo(40,-14);c.stroke();
+ c.fillStyle="#ead9aa";c.beginPath();c.moveTo(40,-14);c.lineTo(35,-17);c.lineTo(35,-11);c.closePath();c.fill();
+ c.restore();
  r(11,8,4,2,"#ffcf70");r(18,8,4,2,"#ffcf70");
- r(12,23,4,5,"#24202a");r(19,23,4,5,"#24202a");
 }
 if(type===6){
  // Ward mage: unmistakable long purple robe, hood, glowing runes and staff.
