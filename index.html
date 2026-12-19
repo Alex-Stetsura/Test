@@ -400,7 +400,6 @@ function updateMorbiusBoss(e,dt,n){
  else{const gap=e.phase===1?82:e.phase===2?105:125;if(n>gap){e.x+=dx/(n||1)*e.speed*dt;e.y+=dy/(n||1)*e.speed*dt;}else if(n<gap-18){e.x-=dx/(n||1)*e.speed*.55*dt;e.y-=dy/(n||1)*e.speed*.55*dt;}}
 }
 function worldMap(returnToGame=false){
- if(!save.mapChart){toast("Сначала купи карту в магазине");return;}
  panel(`<style>
  .atlas-wrap{position:relative;margin:14px 0 12px;border:1px solid #9a8054;background:#18211e;overflow:hidden;box-shadow:0 12px 32px #0009,inset 0 0 35px #000b}
  .atlas-map{display:block;width:100%;height:auto;min-height:270px}
@@ -2013,7 +2012,7 @@ store();
 let last=performance.now();
 
 function loop(now){
-$("mapOpen").classList.toggle("hidden",!save.mapChart||state!=="play");
+$("mapOpen").classList.toggle("hidden",state!=="play");
 let dt=Math.min(.045,(now-last)/1000);
 last=now;
 
