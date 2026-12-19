@@ -406,7 +406,57 @@ ${save.awards.includes(i)?"🏆":"🔒"} ${a}
 `);
 }
 
+/* Original procedural dark-fantasy soundtrack (Web Audio). */
+const soundtrack = (() => {
+ let ctx=null, master=null, bed=null, timer=null, mode="ambient", step=0;
+ let enabled=true, volume=.28;
+ const roots=[55,65.41,73.42,82.41,61.74,73.42,55,49];
+ function init(){
+  if(ctx)return;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  if(!AC)return;
+  ctx=new AC(); master=ctx.createGain(); bed=ctx.createGain();
+  master.gain.value=volume; bed.gain.value=0;
+  bed.connect(master); master.connect(ctx.destination);
+ }
+ function note(freq,dur,type,level,at,cutoff){
+  const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+  o.type=type; o.frequency.setValueAtTime(freq,at);
+  f.type="lowpass"; f.frequency.value=cutoff;
+  g.gain.setValueAtTime(.0001,at);
+  g.gain.exponentialRampToValueAtTime(level,at+.45);
+  g.gain.setTargetAtTime(.0001,at+dur*.6,.8);
+  o.connect(f); f.connect(g); g.connect(bed);
+  o.start(at); o.stop(at+dur);
+ }
+ function hit(){
+  if(!ctx||!enabled)return;
+  const t=ctx.currentTime,root=roots[Math.floor(step/4)%roots.length];
+  note(root*.5,7,"triangle",.085,t,340);
+  note(root,5.5,"sine",.027,t+.08,650);
+  if(mode==="boss"){
+   const scale=[1,1.19,1.5,1.34,1.12,1.5,1.78,1.34];
+   note(root*scale[step%8],2.7,"sawtooth",.022,t+.12,950);
+   if(step%2===0)note(root*2,2.4,"triangle",.03,t+.4,620);
+   if(step%4===0)note(root*.25,1.2,"sawtooth",.04,t,170);
+  }else if(step%2===0){
+   note(root*1.5,4.2,"sine",.014,t+.25,850);
+  }
+  step++;
+ }
+ function schedule(){clearInterval(timer);hit();timer=setInterval(hit,mode==="boss"?1900:3700);}
+ function start(next){init();if(!ctx)return;mode=next||"ambient";step=0;ctx.resume();schedule();bed.gain.setTargetAtTime(enabled?1:0,ctx.currentTime,.9);}
+ function setMode(next){if(mode===next)return;mode=next;if(ctx&&enabled)schedule();}
+ function pause(){if(ctx){bed.gain.setTargetAtTime(0,ctx.currentTime,.2);clearInterval(timer);}}
+ function resume(){if(!ctx)return;ctx.resume();if(enabled){schedule();bed.gain.setTargetAtTime(1,ctx.currentTime,.7);}}
+ function setEnabled(v){enabled=!!v;if(!ctx)return;if(enabled)resume();else pause();}
+ function setVolume(v){volume=Math.max(0,Math.min(1,Number(v)));if(ctx)master.gain.setTargetAtTime(volume,ctx.currentTime,.08);}
+ return {start,setMode,pause,resume,setEnabled,setVolume};
+})();
+window.soundtrack=soundtrack;
+
 function start(){
+soundtrack.start("ambient");
 let h=heroes[hero];
 let hp=h[1]+save.health*10;
 
@@ -470,6 +520,7 @@ enemies.push(e);
 
 if(big){
 boss=e;
+soundtrack.setMode("boss");
 toast("☠ ЛЕСНОЙ МУЧЕНИК");
 }
 }
@@ -549,6 +600,7 @@ if(save.kills>=1000)award(2);
 
 if(e.big){
 boss=null;
+soundtrack.setMode("ambient");
 save.forest=true;
 award(5+level);
 store();
@@ -1264,6 +1316,7 @@ circle(x+mx*19,y+my*19,10,"#bed7d982");
 }
 
 function victory(){
+soundtrack.setMode("ambient");
 state="victory";
 release();
 
@@ -1283,6 +1336,7 @@ panel(`
 
 function finish(win){
 if(state==="over")return;
+soundtrack.pause();
 
 state="over";
 release();
@@ -1315,6 +1369,7 @@ ${win?"":`<p style="color:#e77373">
 
 function pause(){
 if(state!=="play")return;
+soundtrack.pause();
 
 state="pause";
 release();
@@ -1332,6 +1387,7 @@ panel(`
 }
 
 function resume(){
+soundtrack.resume();
 state="play";
 $("menu").classList.add("hidden");
 }
