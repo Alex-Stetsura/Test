@@ -7,186 +7,62 @@ initial-scale=1,maximum-scale=1,user-scalable=no,
 viewport-fit=cover">
 <title>CHAOSBOUND 0.3.2</title>
 <style>
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-user-select:none;
--webkit-tap-highlight-color:transparent;
+:root{
+ --ink:#08090f;--panel:#11131d;--panel2:#191b28;--line:#343344;
+ --gold:#d8b36b;--gold-bright:#f4d18a;--muted:#9a9cac;
+ --red:#9f4650;--green:#647d5a;--cyan:#83b9bd;
 }
-body{
-background:#080b12;
-color:#e5d4ae;
-font-family:monospace;
-overflow:hidden;
-touch-action:none;
-}
-canvas{
-position:fixed;
-width:100%;
-height:100%;
-inset:0;
-image-rendering:pixelated;
-}
-button{
-background:linear-gradient(#353043,#1b1b29);
-color:#ead7aa;
-border:2px solid #796344;
-padding:13px;
-font:bold 14px monospace;
-cursor:pointer;
-touch-action:manipulation;
-}
-button:active{
-background:#67492d;
-}
-button:disabled{
-opacity:.4;
-}
-button.selected{
-border-color:#ffd16b;
-background:#66432c;
-}
-button small{
-display:block;
-color:#b1bcc9;
-margin-top:5px;
-}
-#menu{
-position:fixed;
-inset:0;
-display:flex;
-align-items:center;
-justify-content:center;
-background:#060911a8;
-padding:13px;
-z-index:5;
-}
-#panel{
-background:#121522f5;
-border:3px solid #806c49;
-padding:19px;
-width:min(430px,100%);
-max-height:93dvh;
-overflow:auto;
-text-align:center;
-touch-action:pan-y;
-box-shadow:0 0 55px #000c;
-}
-h1{
-font-size:clamp(26px,8vw,40px);
-letter-spacing:-2px;
-color:#f0c66c;
-text-shadow:3px 3px #6e2d27;
-}
-h2{
-color:#efc270;
-margin:12px 0;
-}
-p{
-line-height:1.6;
-margin:12px 0;
-color:#abb3c4;
-}
-.row{
-display:flex;
-gap:6px;
-margin:10px 0;
-}
-.row button{
-flex:1;
-padding:12px 3px;
-font-size:12px;
-min-width:0;
-}
-.full{
-width:100%;
-margin:5px 0;
-}
-.start{
-background:linear-gradient(#496442,#243d31);
-font-size:19px;
-border-color:#8eae68;
-}
-.gold{
-color:#ffcf6a;
-}
-.hidden{
-display:none!important;
-}
-#hud{
-position:fixed;
-top:max(12px,env(safe-area-inset-top));
-left:14px;
-right:14px;
-pointer-events:none;
-font-weight:bold;
-text-shadow:2px 2px #000;
-font-size:13px;
-}
-.bar{
-width:min(60vw,280px);
-height:14px;
-background:#14131e;
-border:2px solid #56515a;
-margin:4px 0;
-}
-#hp{
-background:#c3394c;
-height:100%;
-}
-#xp{
-background:#50c7d9;
-height:100%;
-}
-#timer{
-position:absolute;
-right:0;
-top:0;
-color:#f2d189;
-font-size:19px;
-}
-#boss{
-color:#ff7b76;
-margin-top:8px;
-}
-#dash{
-position:fixed;
-right:22px;
-bottom:max(32px,env(safe-area-inset-bottom));
-width:78px;
-height:78px;
-border-radius:50%;
-background:#193747c9;
-border-color:#74a5ac;
-}
-#pause{
-position:fixed;
-top:67px;
-right:16px;
-}
-#toast{
-position:fixed;
-top:22%;
-left:50%;
-transform:translateX(-50%);
-text-align:center;
-padding:12px;
-background:#101523ee;
-border:1px solid #bb975a;
-color:#ffd680;
-z-index:10;
-pointer-events:none;
-width:max-content;
-max-width:90vw;
-}
-#skills{
-position:fixed;
-bottom:10px;
-left:10px;
-font-size:13px;
-pointer-events:none;
-}
+*{margin:0;padding:0;box-sizing:border-box;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:var(--ink);color:#e9e4d8;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden;touch-action:none}
+canvas{position:fixed;width:100%;height:100%;inset:0;image-rendering:pixelated}
+button{appearance:none;position:relative;background:linear-gradient(145deg,#242633,#171923);color:#e8e2d4;border:1px solid #454252;border-radius:10px;padding:13px 15px;font:650 13px/1.25 inherit;letter-spacing:.025em;cursor:pointer;touch-action:manipulation;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s}
+button:active{transform:translateY(1px);background:#34303a}
+button:disabled{opacity:.35;filter:grayscale(.7);cursor:not-allowed}
+button.selected{border-color:var(--gold);background:linear-gradient(145deg,#40352b,#26232a);box-shadow:inset 0 0 0 1px #d8b36b33,0 0 18px #d8b36b18;color:#ffe0a0}
+button small{display:block;color:#a8a8b3;margin-top:6px;font-size:11px;font-weight:500;line-height:1.45}
+#menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));z-index:5;background:radial-gradient(ellipse at 50% 25%,#252333a8 0%,#090a12dc 62%,#05060bdc 100%);backdrop-filter:blur(7px)}
+#panel{position:relative;isolation:isolate;width:min(470px,100%);max-height: min(92dvh,850px);overflow:auto;overscroll-behavior:contain;text-align:center;padding:clamp(20px,5vw,30px);border:1px solid #5b5145;border-radius:17px;background:linear-gradient(155deg,#1b1c29f7,#10121cf7 58%,#17151df7);box-shadow:0 24px 80px #000b,inset 0 1px #ffffff12;touch-action:pan-y}
+#panel:before{content:"";position:absolute;z-index:-1;inset:7px;border:1px solid #d6b36a20;border-radius:11px;pointer-events:none}
+#panel:after{content:"";position:absolute;z-index:-1;top:0;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,#e0bd7b99,transparent)}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(34px,10vw,52px);line-height:1;letter-spacing:.045em;color:#f0d39a;text-shadow:0 2px 0 #65432d,0 8px 28px #d2a65b30;margin:3px 0 9px}
+h2{font-family:Georgia,"Times New Roman",serif;font-size:clamp(22px,6vw,29px);letter-spacing:.07em;color:var(--gold-bright);margin:7px 0 15px;text-shadow:0 2px 14px #c79c5230}
+p{line-height:1.55;margin:11px 0;color:#aeb0bc;font-size:13px}
+.eyebrow{font-size:9px;letter-spacing:.25em;text-transform:uppercase;color:#b9a17a;font-weight:800;margin:0 0 10px}
+.tagline{font-size:10px;letter-spacing:.2em;color:#8e909e;text-transform:uppercase;margin:0 0 18px}
+.gold{color:#f0ca80!important}
+.menu-stats{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:15px 0 20px}
+.stat-chip{padding:8px 12px;border:1px solid #393744;background:#0d0f18;border-radius:8px;color:#d9c9a7;font-size:11px}
+.section-label{display:flex;align-items:center;gap:10px;margin:17px 0 9px;color:#aaa5a0;font-size:9px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+.section-label:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#51483b55,transparent)}
+.row{display:flex;gap:8px;margin:9px 0}
+.row button{flex:1;min-width:0}
+.hero-choice{min-height:91px;padding:12px 5px 10px;border-radius:11px;background:linear-gradient(160deg,#252633,#171923);font-size:12px}
+.hero-choice .hero-symbol{display:block;font-size:22px;margin-bottom:7px;filter:drop-shadow(0 3px 5px #000)}
+.hero-choice small{font-size:9px;letter-spacing:.02em}
+.diff-choice{padding:11px 5px;font-size:11px}
+.full{width:100%;margin:5px 0}
+.start{margin:13px 0 8px;padding:16px;border:1px solid #a68b58;border-radius:11px;background:linear-gradient(135deg,#75603c,#3c352b 65%,#28252a);color:#ffe3a7;font-size:15px;letter-spacing:.11em;box-shadow:0 8px 24px #0005,inset 0 1px #fff2}
+.start:active{background:linear-gradient(135deg,#8b7047,#453b2e)}
+.menu-actions button{background:#191b26;border-color:#393947;color:#c7c3ba;font-size:11px;padding:11px 5px}
+.menu-record{font-size:10px;color:#858795;line-height:1.8;margin:14px 0 0}
+.hidden{display:none!important}
+#hud{position:fixed;top:max(12px,env(safe-area-inset-top));left:13px;right:13px;pointer-events:none;font-weight:750;text-shadow:0 2px 5px #000;font-size:11px;z-index:2}
+#stats{display:inline-block;padding:7px 10px;border:1px solid #ffffff20;border-radius:8px;background:#0b0d16bd;color:#e8dfcb;backdrop-filter:blur(5px);letter-spacing:.035em}
+.bar{width:min(54vw,250px);height:9px;background:#10121c;border:1px solid #77717b88;border-radius:8px;margin:5px 0;overflow:hidden;box-shadow:0 2px 8px #0008}
+#hp{background:linear-gradient(90deg,#842e42,#e15a5b);height:100%;border-radius:8px;box-shadow:0 0 9px #dc526a66}
+#xp{background:linear-gradient(90deg,#397d9b,#83d4db);height:100%;border-radius:8px}
+#timer{position:absolute;right:2px;top:2px;color:#f3d49a;font:700 19px Georgia,serif;text-shadow:0 2px 8px #000}
+#boss{color:#ff8581;margin-top:7px;font-size:11px;letter-spacing:.08em}
+#dash{position:fixed;right:19px;bottom:max(27px,env(safe-area-inset-bottom));width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#345363,#14242d 70%);border:1px solid #7eaeb3;color:#d8f3ed;font-size:11px;letter-spacing:.08em;box-shadow:0 7px 24px #0009,inset 0 1px #ffffff30;z-index:3}
+#dash:after{content:"";position:absolute;inset:5px;border:1px solid #b2d8d344;border-radius:50%}
+#pause{position:fixed;top:max(61px,calc(env(safe-area-inset-top) + 52px));right:14px;width:39px;height:39px;padding:0;border-radius:10px;background:#11141dc9;border-color:#ffffff30;color:#f0d5a0;font-size:17px;z-index:3;backdrop-filter:blur(5px)}
+#toast{position:fixed;top:20%;left:50%;transform:translateX(-50%);text-align:center;padding:12px 17px;background:#171824ed;border:1px solid #c09b5f;border-radius:9px;color:#ffdc94;z-index:10;pointer-events:none;width:max-content;max-width:90vw;box-shadow:0 10px 35px #0009;font-size:12px}
+#skills{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));left:12px;padding:7px 9px;border:1px solid #ffffff20;border-radius:8px;background:#0b0d16b8;color:#e4d7ba;font-size:11px;pointer-events:none;backdrop-filter:blur(5px)}
+#panel input[type=range]{accent-color:#d6b16e}
+#panel::-webkit-scrollbar{width:4px}
+#panel::-webkit-scrollbar-thumb{background:#776347;border-radius:4px}
+@media(min-width:700px){#panel{padding:30px 34px}.hero-choice{min-height:105px}.menu-stats{margin:18px 0 24px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
 </style>
 </head>
 <body>
@@ -323,45 +199,46 @@ boss=null;altar=null;
 p={x:0,y:0,inv:0};
 
 panel(`
-<h1>CHAOSBOUND</h1>
-<p>THE CURSED LANDS · 0.3.2</p>
-<div class="gold">🪙 ${save.gold} · 🏆 ${save.awards.length}/10</div>
-<p>Выбери героя</p>
+<div class="eyebrow">A dark fantasy survival RPG</div>
+<h1>GRIMBORN</h1>
+<div class="tagline">The cursed lands · 0.3.2</div>
+<div class="menu-stats">
+ <span class="stat-chip">◈ ${save.gold} золота</span>
+ <span class="stat-chip">✦ ${save.awards.length}/10 достижений</span>
+</div>
+<div class="section-label">Выбери героя</div>
 <div class="row">
 ${heroes.map((h,i)=>`
-<button class="${hero===i?"selected":""}"
-onclick="hero=${i};main()">
-${["⚔️","🔮","🏹"][i]}<br>${h[0]}
+<button class="hero-choice ${hero===i?"selected":""}" onclick="hero=${i};main()">
+ <span class="hero-symbol">${["⚔","✧","➶"][i]}</span>
+ ${h[0]}
+ <small>${["Стойкость","Тёмная магия","Скорость"][i]}</small>
 </button>`).join("")}
 </div>
-<p>HP ${heroes[hero][1]} · Урон ${heroes[hero][2]}</p>
+<p class="gold">Здоровье ${heroes[hero][1]} <span style="color:#686977">·</span> Урон ${heroes[hero][2]}</p>
+<div class="section-label">Сложность</div>
 <div class="row">
 ${diff.map((v,i)=>`
-<button class="${level===i?"selected":""}"
-onclick="level=${i};main()">
+<button class="diff-choice ${level===i?"selected":""}" onclick="level=${i};main()">
 ${v[0]}
 </button>`).join("")}
 </div>
+<div class="section-label">Место охоты</div>
 <div class="row">
-<button class="${map===0?"selected":""}"
-onclick="map=0;main()">Лес</button>
-<button class="${map===1?"selected":""}"
-${save.forest?"":"disabled"}
-onclick="map=1;main()">
-${save.forest?"":"🔒"} Руины
+<button class="diff-choice ${map===0?"selected":""}" onclick="map=0;main()">Лес проклятых</button>
+<button class="diff-choice ${map===1?"selected":""}" ${save.forest?"":"disabled"} onclick="map=1;main()">
+${save.forest?"Руины":"🔒 Руины"}
 </button>
 </div>
-<button class="full start" onclick="start()">⚔ В БОЙ</button>
-<div class="row">
-<button onclick="shop()">Прокачка</button>
+<button class="full start" onclick="start()">НАЧАТЬ ЗАБЕГ <span style="font-size:18px">↗</span></button>
+<div class="row menu-actions">
+<button onclick="shop()">Алтарь силы</button>
 <button onclick="book()">Достижения</button>
 <button onclick="openSettings()">Настройки</button>
 </div>
-<p>Рекорд: ${clock(save.best)}<br>
-Убийств: ${save.kills}</p>
+<div class="menu-record">ЛУЧШЕЕ ВРЕМЯ · ${clock(save.best)} &nbsp; / &nbsp; УБИЙСТВ · ${save.kills}</div>
 `);
 }
-
 function shop(){
 let items=[
 ["damage","Урон +5%"],
