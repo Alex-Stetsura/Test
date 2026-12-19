@@ -655,7 +655,17 @@ options.push(["Эволюция: Тайная очередь","Снаряды н
 
 let choices=[];
 
-for(let i=0;i<3;i++){
+// Если условия эволюции выполнены, одна эволюция гарантированно
+// появляется среди трёх вариантов улучшения.
+let evolutions=options.filter(o=>o[0].startsWith("Эволюция:"));
+
+if(evolutions.length){
+let evolution=evolutions[Math.floor(Math.random()*evolutions.length)];
+choices.push(evolution);
+options=options.filter(o=>o!==evolution);
+}
+
+while(choices.length<3&&options.length){
 let index=Math.floor(Math.random()*options.length);
 choices.push(options.splice(index,1)[0]);
 }
