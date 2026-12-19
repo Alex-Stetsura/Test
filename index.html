@@ -350,12 +350,12 @@ const soundtrack = (() => {
  let ctx=null, master=null, buses=[], active=0, timer=null, transitionTimer=null, mode="ambient", step=0;
  let enabled=true, volume=.28, playing=false, themeIndex=0;
  const themes=[
-  {name:"Ashen Keep",roots:[55,65.41,73.42,61.74,55,49,58.27,65.41],scale:[1,1.19,1.5,1.34,1.12,1.5,1.78,1.34],pulse:2500,colour:0,bass:"triangle",lead:"sine",motif:[0,2,4,2,5,4,2,1],rhythm:2},
-  {name:"Sunken Cathedral",roots:[49,58.27,65.41,73.42,55,65.41,58.27,49],scale:[1,1.2,1.5,1.26,1.12,1.5,1.68,1.26],pulse:2900,colour:1,bass:"sine",lead:"triangle",motif:[0,3,5,4,2,5,3,1],rhythm:3},
-  {name:"The Hollow March",roots:[65.41,73.42,82.41,73.42,61.74,65.41,55,61.74],scale:[1,1.12,1.34,1.5,1.34,1.12,1.5,1.78],pulse:2100,colour:2,bass:"sawtooth",lead:"sine",motif:[0,1,3,5,3,1,4,2],rhythm:1},
-  {name:"Forgotten Throne",roots:[55,61.74,73.42,82.41,73.42,65.41,58.27,55],scale:[1,1.26,1.5,1.78,1.5,1.34,1.12,1.26],pulse:3200,colour:3,bass:"triangle",lead:"sawtooth",motif:[0,4,2,6,5,3,1,4],rhythm:4},
-  {name:"The Black Reliquary",roots:[46.25,55,61.74,69.3,58.27,51.91,46.25,41.2],scale:[1,1.2,1.42,1.5,1.78,1.5,1.34,1.12],pulse:2300,colour:4,bass:"sawtooth",lead:"triangle",motif:[0,5,2,4,7,4,2,1],rhythm:2},
-  {name:"Crown of Cinders",roots:[58.27,69.3,77.78,87.31,73.42,65.41,58.27,51.91],scale:[1,1.25,1.5,1.68,1.34,1.12,1.5,1.78],pulse:2700,colour:5,bass:"sine",lead:"sawtooth",motif:[0,3,6,4,1,5,2,7],rhythm:1}
+  {name:"Ashen Keep",roots:[55,65.41,73.42,61.74,55,49,58.27,65.41],scale:[1,1.19,1.5,1.34,1.12,1.5,1.78,1.34],pulse:1450,colour:0,bass:"triangle",lead:"sine",motif:[0,2,4,2,5,4,2,1],rhythm:2},
+  {name:"Sunken Cathedral",roots:[49,58.27,65.41,73.42,55,65.41,58.27,49],scale:[1,1.2,1.5,1.26,1.12,1.5,1.68,1.26],pulse:1650,colour:1,bass:"sine",lead:"triangle",motif:[0,3,5,4,2,5,3,1],rhythm:3},
+  {name:"The Hollow March",roots:[65.41,73.42,82.41,73.42,61.74,65.41,55,61.74],scale:[1,1.12,1.34,1.5,1.34,1.12,1.5,1.78],pulse:1250,colour:2,bass:"sawtooth",lead:"sine",motif:[0,1,3,5,3,1,4,2],rhythm:1},
+  {name:"Forgotten Throne",roots:[55,61.74,73.42,82.41,73.42,65.41,58.27,55],scale:[1,1.26,1.5,1.78,1.5,1.34,1.12,1.26],pulse:1750,colour:3,bass:"triangle",lead:"sawtooth",motif:[0,4,2,6,5,3,1,4],rhythm:4},
+  {name:"The Black Reliquary",roots:[46.25,55,61.74,69.3,58.27,51.91,46.25,41.2],scale:[1,1.2,1.42,1.5,1.78,1.5,1.34,1.12],pulse:1350,colour:4,bass:"sawtooth",lead:"triangle",motif:[0,5,2,4,7,4,2,1],rhythm:2},
+  {name:"Crown of Cinders",roots:[58.27,69.3,77.78,87.31,73.42,65.41,58.27,51.91],scale:[1,1.25,1.5,1.68,1.34,1.12,1.5,1.78],pulse:1500,colour:5,bass:"sine",lead:"sawtooth",motif:[0,3,6,4,1,5,2,7],rhythm:1}
  ];
  function init(){
   if(ctx)return;
@@ -374,6 +374,10 @@ const soundtrack = (() => {
  function hit(){
   if(!ctx||!enabled||!playing)return;
   const theme=themes[themeIndex],i=step%8,bar=Math.floor(step/4),root=theme.roots[bar%theme.roots.length],t=ctx.currentTime,b=active;
+  // Driving percussion layer: kick on the downbeat, snare on the backbeat, tight hats between.
+  const kick=ctx.createOscillator(),kg=ctx.createGain();kick.type="sine";kick.frequency.setValueAtTime(112,t);kick.frequency.exponentialRampToValueAtTime(43,t+.13);kg.gain.setValueAtTime(.0001,t);kg.gain.exponentialRampToValueAtTime(.105,t+.008);kg.gain.exponentialRampToValueAtTime(.0001,t+.19);kick.connect(kg);kg.connect(buses[b]);kick.start(t);kick.stop(t+.2);
+  if(i%2===1){const sn=ctx.createOscillator(),sg=ctx.createGain(),sf=ctx.createBiquadFilter();sn.type="triangle";sn.frequency.value=185;sf.type="highpass";sf.frequency.value=850;sg.gain.setValueAtTime(.0001,t);sg.gain.exponentialRampToValueAtTime(.035,t+.008);sg.gain.exponentialRampToValueAtTime(.0001,t+.11);sn.connect(sf);sf.connect(sg);sg.connect(buses[b]);sn.start(t);sn.stop(t+.12);}
+  if(i%2===0){const hat=ctx.createOscillator(),hg=ctx.createGain(),hf=ctx.createBiquadFilter();hat.type="square";hat.frequency.value=7600;hf.type="highpass";hf.frequency.value=6200;hg.gain.setValueAtTime(.0001,t);hg.gain.exponentialRampToValueAtTime(.009,t+.003);hg.gain.exponentialRampToValueAtTime(.0001,t+.045);hat.connect(hf);hf.connect(hg);hg.connect(buses[b]);hat.start(t);hat.stop(t+.05);}
   const degree=theme.motif[i],tone=theme.scale[degree%theme.scale.length];
   // Six arrangements with deliberately different rhythm, register and harmonic density.
   if(theme.colour===0){
@@ -422,9 +426,19 @@ const soundtrack = (() => {
   }
   step++;
  }
- function schedule(){clearInterval(timer);hit();timer=setInterval(hit,mode==="boss"?1850:themes[themeIndex].pulse);}
+ function playSfx(kind="normal",critical=false){
+  if(!ctx||!enabled||!playing)return;
+  const now=ctx.currentTime;
+  const presets={normal:[520,180,"triangle",.045,.075],fire:[150,65,"sawtooth",.055,.13],spear:[780,240,"sawtooth",.05,.11],poison:[360,95,"triangle",.04,.16],ice:[1150,420,"sine",.055,.19],gust:[240,70,"sawtooth",.05,.14],dragon:[190,520,"square",.035,.12],lightning:[1250,180,"sawtooth",.045,.16],melee:[310,105,"triangle",.045,.085]};
+  const q=presets[kind]||presets.normal,o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
+  o.type=q[2];o.frequency.setValueAtTime(q[0],now);o.frequency.exponentialRampToValueAtTime(Math.max(35,q[1]),now+q[4]);
+  f.type="lowpass";f.frequency.value=kind==="ice"?4200:kind==="poison"?900:2600;
+  const peak=q[3]*(critical?1.35:1);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(peak,now+.006);g.gain.exponentialRampToValueAtTime(.0001,now+q[4]+.025);
+  o.connect(f);f.connect(g);g.connect(master);o.start(now);o.stop(now+q[4]+.04);
+ }
+ function schedule(){clearInterval(timer);hit();timer=setInterval(hit,mode==="boss"?1250:themes[themeIndex].pulse);}
  function planTransition(){clearTimeout(transitionTimer);if(!playing||mode==="boss")return;
-  transitionTimer=setTimeout(()=>{if(!playing||mode==="boss")return;crossfadeTheme();},90000);
+  transitionTimer=setTimeout(()=>{if(!playing||mode==="boss")return;crossfadeTheme();},65000);
  }
  function crossfadeTheme(){
   if(!ctx||!playing||!enabled)return;
@@ -446,7 +460,7 @@ const soundtrack = (() => {
  function resume(){if(!ctx)return;playing=true;ctx.resume();if(enabled){const now=ctx.currentTime;buses.forEach((b,i)=>b.gain.setTargetAtTime(i===active?.72:0,now,.7));schedule();if(mode!=="boss")planTransition();}}
  function setEnabled(v){enabled=!!v;if(!ctx)return;if(enabled){resume();}else{pause();}}
  function setVolume(v){volume=Math.max(0,Math.min(1,Number(v)));if(ctx)master.gain.setTargetAtTime(volume,ctx.currentTime,.08);}
- return {start,setMode,pause,resume,setEnabled,setVolume};
+ return {start,setMode,pause,resume,setEnabled,setVolume,playSfx};
 })();
 window.soundtrack=soundtrack;
 
@@ -558,10 +572,11 @@ best=e;
 return best;
 }
 
-function hit(e,damage){
+function hit(e,damage,kind="normal"){
 if(e.dead)return;
 
 let crit=Math.random()<p.crit;
+soundtrack.playSfx(kind,crit);
 damage*=crit?p.critPower:1;
 e.hp-=damage;
 e.hit=.1;
@@ -616,7 +631,7 @@ if(hero===0&&!fire){
   return distance<=radius&&Math.abs(delta)<=halfArc;
  });
  attackTimer=anim+.27;
- for(const target of targets){hit(target,p.damage*(target.big ? 0.78 : 1));particle(target.x,target.y,"#d8a45c",4);}
+ for(const target of targets){hit(target,p.damage*(target.big ? 0.78 : 1),"melee");particle(target.x,target.y,"#d8a45c",4);}
  return;
 }
 let angle=Math.atan2(e.y-p.y,e.x-p.x);
@@ -653,7 +668,7 @@ vx:0,vy:0,color:"#80e8ff"
 });
 
 used.push(e);
-hit(e,p.damage*(p.evoBolt?1.15:.85));
+hit(e,p.damage*(p.evoBolt?1.15:.85),"lightning");
 origin=e;
 }
 }
@@ -829,7 +844,7 @@ if(target&&p.bolt&&p.boltCD<=0){lightning();p.boltCD=2;}
 if(target&&p.spear&&p.spearCD<=0){const a=Math.atan2(target.y-p.y,target.x-p.x);shots.push({x:p.x,y:p.y,vx:Math.cos(a)*p.projectileSpeed*1.35,vy:Math.sin(a)*p.projectileSpeed*1.35,life:1.9,damage:p.damage*(1+p.spear*.16),pierce:Math.min(7,2+p.spear),hitTargets:[],kind:"spear"});p.spearCD=Math.max(.65,2.4-p.spear*.18);}
 if(target&&p.poison&&p.poisonCD<=0){const a=Math.atan2(target.y-p.y,target.x-p.x);shots.push({x:p.x,y:p.y,vx:Math.cos(a)*175,vy:Math.sin(a)*175,life:1.15,damage:p.damage*.48*(1+p.poison*.12),pierce:1,hitTargets:[],kind:"poison"});p.poisonCD=Math.max(1.7,4.2-p.poison*.3);}
 if(target&&p.ice&&p.iceCD<=0){const a=Math.atan2(target.y-p.y,target.x-p.x);shots.push({x:p.x,y:p.y,vx:Math.cos(a)*145,vy:Math.sin(a)*145,life:1.35,damage:p.damage*.72*(1+p.ice*.12),pierce:1,hitTargets:[],kind:"ice"});p.iceCD=Math.max(1.4,3.8-p.ice*.28);}
-if(target&&p.gust&&p.gustCD<=0){const radius=72+p.gust*9;for(const e of enemies){if(e.dead)continue;const vx=e.x-p.x,vy=e.y-p.y,n=Math.hypot(vx,vy)||1;if(n<radius){hit(e,p.damage*.22*(1+p.gust*.1));e.x+=vx/n*(52+p.gust*8);e.y+=vy/n*(52+p.gust*8);particle(e.x,e.y,"#a9c7d2",3);}}p.gustCD=Math.max(1.2,3.5-p.gust*.22);}
+if(target&&p.gust&&p.gustCD<=0){const radius=72+p.gust*9;for(const e of enemies){if(e.dead)continue;const vx=e.x-p.x,vy=e.y-p.y,n=Math.hypot(vx,vy)||1;if(n<radius){hit(e,p.damage*.22*(1+p.gust*.1),"gust");e.x+=vx/n*(52+p.gust*8);e.y+=vy/n*(52+p.gust*8);particle(e.x,e.y,"#a9c7d2",3);}}p.gustCD=Math.max(1.2,3.5-p.gust*.22);}
 if(p.dragon&&p.dragonCD<=0){const dragonTarget=nearest();if(dragonTarget){const a=Math.atan2(dragonTarget.y-p.y,dragonTarget.x-p.x),orbit=time*1.8;shots.push({x:p.x+Math.cos(orbit)*35,y:p.y+Math.sin(orbit)*25,vx:Math.cos(a)*210,vy:Math.sin(a)*210,life:1.5,damage:p.damage*.65*(1+p.dragon*.18),pierce:1,hitTargets:[],kind:"dragon"});p.dragonCD=Math.max(.8,2.8-p.dragon*.22);}}
 
 if(state!=="play")return;
@@ -881,7 +896,7 @@ let x=p.x+Math.cos(a)*orbit;
 let y=p.y+Math.sin(a)*orbit;
 
 if(Math.hypot(e.x-x,e.y-y)<size+(p.evoBlades?12:6)){
-hit(e,p.damage*(p.evoBlades?1.8:1.2));
+hit(e,p.damage*(p.evoBlades?1.8:1.2),"melee");
 e.bladeCD=p.evoBlades ? .22 : .35;
 break;
 }
@@ -902,7 +917,7 @@ for(let e of enemies){
 if(e.dead)continue;
 
 if(!b.hitTargets.includes(e)&&dist(b,e)<(e.big?23:10)){
-hit(e,b.damage);
+hit(e,b.damage,b.kind|| (b.fire?"fire":"normal"));
 particle(b.x,b.y,b.kind==="spear"?"#d8d1c0":b.kind==="ice"?"#8ceaff":b.kind==="dragon"?"#85858a":b.kind==="poison"?"#82b84e":b.fire?"#ff8b41":"#96caff");
 if(b.kind==="ice")e.frozen=Math.max(e.frozen||0,1.1+b.damage*.004+p.ice*.35);
 if(b.kind==="poison")poisonPools.push({x:e.x,y:e.y,radius:34+p.poison*5,life:3.2+p.poison*.45,damage:b.damage*.28,acc:0});
@@ -911,7 +926,7 @@ if(b.kind==="spear"){b.hitTargets.push(e);b.pierce--;if(b.pierce<=0)b.life=0;con
 if(b.fire){
 for(let o of enemies){
 if(o!==e&&dist(b,o)<(p.evoFire?52:32))
-hit(o,b.damage*(p.evoFire ? .75 : .5));
+hit(o,b.damage*(p.evoFire ? .75 : .5),"fire");
 }
 }
 
@@ -922,7 +937,7 @@ break;
 }
 }
 }
-for(const pool of poisonPools){pool.life-=dt;pool.acc+=dt;if(pool.acc>=.45){pool.acc=0;for(const e of enemies){if(!e.dead&&dist(pool,e)<pool.radius)hit(e,pool.damage);}}}
+for(const pool of poisonPools){pool.life-=dt;pool.acc+=dt;if(pool.acc>=.45){pool.acc=0;for(const e of enemies){if(!e.dead&&dist(pool,e)<pool.radius)hit(e,pool.damage,"poison");}}}
 poisonPools=poisonPools.filter(v=>v.life>0);
 
 if(state!=="play")return;
