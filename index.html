@@ -329,7 +329,7 @@ function heroSelect(){
  const symbols=["⚒","✧","➶"];
  let cards=heroes.slice(0,3).map((v,i)=>({name:v[0],desc:descriptions[i],symbol:symbols[i],index:i,open:true}));
  lockedHeroes.forEach((name,i)=>{const hidden=name==="Морбиус";cards.push({name,desc:hidden?(save.morbiusHero?"Вампир · похищение жизни":"Скрытый вампир · найдите на карте и победите"):"Герой пока недоступен",symbol:hidden?"☠":"🔒",index:i+3,open:hidden&&save.morbiusHero});});
- panel('<div class="hero-select-screen"><div class="title-kicker">Избранники проклятых земель</div><h2>ГЕРОИ</h2><p>Три воина готовы вступить в бой. Остальные откроются в будущих испытаниях.</p><div class="hero-grid">'+cards.map(v=>'<button class="hero-card '+(v.open?(hero===v.index?'selected':''):'locked')+'" '+(v.open?'onclick="hero='+v.index+';heroSelect()"':'disabled')+'><span class="hero-card-symbol">'+v.symbol+'</span><b>'+v.name+'</b><small>'+v.desc+'</small><em>'+(v.open?(hero===v.index?'ВЫБРАН':'ДОСТУПЕН'):'ЗАБЛОКИРОВАН')+'</em></button>').join('')+'</div><button class="title-start" onclick="main()">НАЗАД В ГЛАВНОЕ МЕНЮ</button></div>');
+ panel('<div class="hero-select-screen"><div class="title-kicker">Избранники проклятых земель</div><h2>ГЕРОИ</h2><p>Три воина готовы вступить в бой. Морбиус скрывается за тайной первой метки на карте.</p><div class="hero-grid">'+cards.map(v=>'<button class="hero-card '+(v.open?(hero===v.index?'selected':''):'locked')+'" '+(v.open?'onclick="hero='+v.index+';heroSelect()"':'disabled')+'><span class="hero-card-symbol">'+v.symbol+'</span><b>'+v.name+'</b><small>'+v.desc+'</small><em>'+(v.open?(hero===v.index?'ВЫБРАН':'ДОСТУПЕН'):'ЗАБЛОКИРОВАН')+'</em></button>').join('')+'</div><button class="title-start" onclick="main()">НАЗАД В ГЛАВНОЕ МЕНЮ</button></div>');
 }
 function shop(){
  const items=[
@@ -1286,8 +1286,7 @@ $("xp").style.width=clamp(p.xp/p.need*100,0,100)+"%";
 
 $("timer").textContent=clock(time);
 
-$("boss").textContent=boss?
-"☠ МУЧЕНИК "+Math.ceil(boss.hp/boss.max*100)+"%":"";
+$("boss").textContent=boss?(boss.morbiusBoss?"☠ МОРБИУС · ФАЗА "+boss.phase+" · "+Math.ceil(boss.hp/boss.max*100)+"%":"☠ МУЧЕНИК "+Math.ceil(boss.hp/boss.max*100)+"%"):"";
 
 $("dash").textContent=p.dash>0?p.dash.toFixed(1):"РЫВОК";
 $("ultimate").classList.toggle("hidden",!save.morbius);
