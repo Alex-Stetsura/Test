@@ -533,7 +533,7 @@ inv:0,dash:0,burst:0,
 dx:1,dy:0,
 multi:1,blades:0,bolt:0,
 boltCD:0,fire:0,fireCD:0,
-regen:0,armor:0,crit:.08,
+regen:0,armor:0,crit:.08,rangerRevives:0,rangerReviveUsed:0,rangerDodge:0,rangerReflect:0,rangerDamageRank:0,rangerRateRank:0,rangerCritRank:0,rangerHpRank:0,rangerRegenRank:0,rangerSpeedRank:0,rangerArmorRank:0,rangerDodgeRank:0,rangerReflectRank:0,
 magnet:48,leech:0,
 xpBonus:0,projectileSpeed:195,range:hero===0?125:240,critPower:2,
 evoFire:false,evoBolt:false,evoBlades:false,evoMulti:false,
@@ -779,6 +779,8 @@ origin=e;
 
 function takeDamage(n){
 if(p.inv>0)return;
+if(hero===2&&p.rangerDodge>0&&Math.random()<p.rangerDodge){particle(p.x,p.y,"#a8e8d0",10);toast("УКЛОНЕНИЕ");p.inv=.18;return;}
+if(hero===2&&p.rangerReflect>0&&Math.random()<p.rangerReflect){const target=nearest();if(target)hit(target,n*.8,"melee");particle(p.x,p.y,"#d8e6c2",12);toast("ОТРАЖЕНИЕ");p.inv=.35;return;}
 
  if(window.gameSettings?.shake!==false){
  screenShake=Math.min(5,1+n*.08);
@@ -797,6 +799,12 @@ p.burst=.17;
 particle(p.x,p.y,"#83cce4",12);
 }
 
+function rangerBranchMenu(){state="upgrade";const b=[["damage","УРОН","Сила атаки · Скорость стрельбы · Критический шанс"],["health","ЗДОРОВЬЕ","Воскрешение · Запас HP · Регенерация · Скорость"],["armor","БРОНЯ","Поглощение · Уклонение · Отражение"]];panel(`<h2>ПУТЬ СЛЕДОПЫТА</h2><p>Выбери направление развития</p><div class="pause-build-grid">${b.map(v=>`<button class="pause-build-card" onclick="rangerBranch('${v[0]}')"><b>${v[1]}</b><small>${v[2]}</small></button>`).join("")}</div><button class="full" onclick="upgrade()">НАЗАД</button>`);}
+function rangerBranch(k){const d={
+damage:[["МЕТКИЙ ВЫСТРЕЛ","+12% урона",()=>{p.damage*=1.12;p.rangerDamageRank++;},p.rangerDamageRank<8],["БЫСТРАЯ ТЕТИВА","+10% скорости стрельбы",()=>{p.rate=Math.max(.12,p.rate*.9);p.rangerRateRank++;},p.rangerRateRank<8&&p.rate>.12],["СМЕРТЕЛЬНАЯ ТОЧНОСТЬ","+7% критического шанса",()=>{p.crit=Math.min(.65,p.crit+.07);p.rangerCritRank++;},p.rangerCritRank<8&&p.crit<.65]],
+health:[["ВТОРОЕ ДЫХАНИЕ","+1 воскрешение (максимум 3)",()=>p.rangerRevives++,p.rangerRevives<3],["КРЕПКОЕ ТЕЛО","+20 максимального HP",()=>{p.max+=20;p.hp+=20;p.rangerHpRank++;},p.rangerHpRank<8],["ЖИВИТЕЛЬНАЯ СИЛА","+0.6 HP/с",()=>{p.regen+=.6;p.rangerRegenRank++;},p.rangerRegenRank<7],["ЛЁГКИЙ ШАГ","+8% скорости движения",()=>{p.speed*=1.08;p.rangerSpeedRank++;},p.rangerSpeedRank<8]],
+armor:[["ЗАКАЛЁННАЯ КОЖА","+6% поглощения урона",()=>{p.armor=Math.min(.55,p.armor+.06);p.rangerArmorRank++;},p.rangerArmorRank<8&&p.armor<.55],["ШАГ В СТОРОНУ","+5% уклонения",()=>{p.rangerDodge=Math.min(.35,p.rangerDodge+.05);p.rangerDodgeRank++;},p.rangerDodgeRank<7&&p.rangerDodge<.35],["ОТВЕТНЫЙ УДАР","+5% отражения атаки",()=>{p.rangerReflect=Math.min(.3,p.rangerReflect+.05);p.rangerReflectRank++;},p.rangerReflectRank<6&&p.rangerReflect<.3]]};const o=d[k].filter(x=>x[3]);window._rangerChoices=o;panel(`<h2>${k==="damage"?"ВЕТКА УРОНА":k==="health"?"ВЕТКА ЗДОРОВЬЯ":"ВЕТКА БРОНИ"}</h2><p>Выбери улучшение</p>${o.map((v,i)=>`<button class="full" onclick="applyRangerUpgrade(${i})">${v[0]}<small>${v[1]}</small></button>`).join("")}<button class="full" onclick="rangerBranchMenu()">НАЗАД К ВЕТКАМ</button>`);}
+function applyRangerUpgrade(i){if(state!=="upgrade"||!window._rangerChoices?.[i])return;window._rangerChoices[i][2]();resume();}
 function upgrade(){
 state="upgrade";
 release();
@@ -864,6 +872,7 @@ resume();
 panel(`
 <h2>УРОВЕНЬ ${p.lv}</h2>
 <p>Выбери благословение</p>
+${hero===2?`<button class="full start" onclick="rangerBranchMenu()">✦ ВЕТКИ ПРОКАЧКИ СЛЕДОПЫТА</button>`:""}
 ${choices.map((o,i)=>`
 <button class="full" onclick="selectSkill(${i})">
 ${o[0]}
@@ -1120,10 +1129,7 @@ gems=gems.filter(g=>!g.used&&dist(p,g)<900);
 
 if(gems.length>350)gems.shift();
 
-if(p.hp<=0){
-finish(false);
-return;
-}
+if(p.hp<=0){if(hero===2&&p.rangerReviveUsed<p.rangerRevives){p.rangerReviveUsed++;p.hp=Math.max(1,Math.round(p.max*.38));p.inv=2.2;particle(p.x,p.y,"#b6e7c8",34);toast("ВОСКРЕШЕНИЕ "+p.rangerReviveUsed+"/"+p.rangerRevives);}else{finish(false);return;}}
 
 if(p.xp>=p.need){
 p.xp-=p.need;
@@ -1629,6 +1635,7 @@ store();
 panel(`
 <h2>${win?"ПОБЕДА":"ТЫ ПАЛ"}</h2>
 <p>
+Воскрешения: ${hero===2?p.rangerReviveUsed+"/"+p.rangerRevives:"—"}<br>
 Время: ${clock(time)}<br>
 Убийств: ${kills}<br>
 Уровень: ${p.lv}
@@ -1679,7 +1686,7 @@ const passives=[
 ["Регенерация",p.regen.toFixed(1)+" HP/с"],
 ["Броня",Math.round(p.armor*100)+"%"],
 ["Вампиризм",Math.round(p.leech*100)+"%"],
-["Критический шанс",Math.round(p.crit*100)+"%"],
+["Критический шанс",Math.round(p.crit*100)+"%"],["Воскрешения",p.rangerRevives||0],["Уклонение",Math.round((p.rangerDodge||0)*100)+"%"],["Отражение",Math.round((p.rangerReflect||0)*100)+"%"],
 ["Критический урон",p.critPower.toFixed(2)+"×"],
 ["Радиус сбора",Math.round(p.magnet)],
 ["Дальность атаки",Math.round(p.range)],
