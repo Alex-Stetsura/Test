@@ -172,6 +172,8 @@ JSON.parse(localStorage.getItem("cb03")||"{}"));
 save.ranger=Object.assign({
 damage:0,rate:0,crit:0,revives:0,hp:0,regen:0,speed:0,armor:0,dodge:0,reflect:0
 },save.ranger||{});
+save.ruinsClears=Number(save.ruinsClears)||0;
+save.ashlands=!!save.ashlands;
 
 function store(){
 try{
@@ -285,7 +287,11 @@ panel(`
  <button class="title-map ${map===1?"selected":""}" ${save.forest?"":"disabled"} onclick="map=1;main()">
   <b>${save.forest?"Забытые руины":"Закрытая область"}</b><small>${save.forest?"Земля древнего зла":"Одержите победу над боссом"}</small>
  </button>
+ <button class="title-map ${map===2?"selected":""}" ${save.ashlands?"":"disabled"} onclick="map=2;main()">
+  <b>${save.ashlands?"Пепельные пустоши":"Закрытая область"}</b><small>${save.ashlands?"Новая земля за завесой":"7 побед на Кошмаре в Забытых руинах · 1400 золота"}</small>
+ </button>
  </div>
+ ${!save.ashlands?'<button class="full" onclick="unlockAshlands()" '+(save.ruinsClears>=7&&save.gold>=1400?'':'disabled')+'>ОТКРЫТЬ ПЕПЕЛЬНЫЕ ПУСТОШИ · 1400 ЗОЛОТА ('+save.ruinsClears+'/7 побед)</button>':''}
  <button class="title-start" onclick="start()">ВОЙТИ ВО ТЬМУ　➤</button>
  <div class="title-secondary">
   <button onclick="characterProgression()">✦ Прокачка персонажей</button>
@@ -296,6 +302,11 @@ panel(`
  <div class="title-bottom">РЕКОРД · ${clock(save.best)}　 /　 УБИЙСТВ · ${save.kills}<br>ВЕРСИЯ 0.3.2 · ПУТЬ НЕВОЗВРАТЕН</div>
 </div>
 `);
+}
+function unlockAshlands(){
+ if(save.ashlands)return;
+ if(save.ruinsClears<7||save.gold<1400){toast("Нужно 7 побед на Кошмаре и 1400 золота");return;}
+ save.gold-=1400;save.ashlands=true;store();toast("✦ ПЕПЕЛЬНЫЕ ПУСТОШИ ОТКРЫТЫ");main();
 }
 function heroSelect(){
  state="heroes";
@@ -566,7 +577,8 @@ const r=Math.hypot(W,H)*.68+35;
 
 let type;
 if(big){
- type=4;
+ const bossTypes=[0,1,2,3,5,6];
+ type=bossTypes[Math.floor(Math.random()*bossTypes.length)];
  bossSpawnCount++;
 }else{
  const guardianAlive=enemies.some(e=>!e.dead&&e.type===6);
@@ -588,7 +600,7 @@ let values=[
 
 let hp=values[0]*diff[level][1]*
 (1+time/300)*(map?1.15:1);
-if(big)hp*=1+.35*(bossSpawnCount-1);
+if(big)hp=(1050+time*2)*diff[level][1]*(1+time/300)*(map?1.15:1)*(1+.22*(bossSpawnCount-1));
 
 const oldBossSpeed=values[1]+Math.min(18,time/30);
 let e={
@@ -598,7 +610,7 @@ hp,max:hp,type,
 speed:big
  ? Math.max(oldBossSpeed,p.speed*1.22+10)*.8
  : Math.max(values[1]+Math.min(18,time/30),p.speed*1.02+4),
-damage:values[2]*diff[level][2],
+damage:values[2]*(big?2.15:1)*diff[level][2],
 hit:0,bladeCD:0,
 dead:false,big,
 attack:big?3.5:0,warn:0,
@@ -707,8 +719,7 @@ if(e.type===6){
 kills++;
 save.kills++;
 
-gold+=(e.big?150:e.type===3?5:2)*
-diff[level][3]*(map?1.25:1);
+// Золото начисляется равномерно по времени забега, чтобы награда соответствовала балансу сложности.
 
 gems.push({x:e.x,y:e.y,
 value:e.big?35:e.type===3?3:1});
@@ -720,12 +731,12 @@ if(save.kills>=100)award(1);
 if(save.kills>=1000)award(2);
 
 if(e.big){
-boss=null;
-soundtrack.setMode("ambient");
-save.forest=true;
-award(5+level);
-store();
-victory();
+ boss=null;
+ soundtrack.setMode("ambient");
+ if(!save.forest){save.forest=true;toast("✦ ОТКРЫТЫ ЗАБЫТЫЕ РУИНЫ");}
+ award(5+level);
+ store();
+ toast("☠ БОСС ПОВЕРЖЕН · СЛЕДУЮЩАЯ УГРОЗА ЧЕРЕЗ 3 МИНУТЫ");
 }
 }
 }
@@ -909,7 +920,10 @@ function update(dt){
 if(state!=="play")return;
 
 time+=dt;
+const goldPerRun=[100,150,200][level]||100;
+gold+=goldPerRun*dt/1800;
 if(time>=600)award(9);
+if(time>=1800){finish(true);return;}
 
 let dx=mx+(keys.KeyD||keys.ArrowRight?1:0)
 -(keys.KeyA||keys.ArrowLeft?1:0);
@@ -1022,7 +1036,9 @@ if(!(e.frozen>0)){
 if(n<size+3)takeDamage(e.damage);
 
 if(e.big){
-e.attack-=dt;
+ e.attackAnim=Math.max(0,(e.attackAnim||0)-dt);
+ e.lunge=Math.max(0,(e.lunge||0)-dt);
+ e.attack-=dt;
 if(e.attack<=0&&!e.warn){
  e.specialType=(Math.floor(Math.random()*3)+1);
  e.warn=1.15;
@@ -1041,7 +1057,7 @@ if(e.attack<=0&&!e.warn){
 if(e.warn>0){
  e.warn-=dt;
  if(e.warn<=0){
-  e.warn=0;e.attackAnim=.42;
+  e.warn=0;e.attackAnim=.42;e.lunge=.16;
   if(e.specialType===1){
    if(Math.hypot(p.x-e.tx,p.y-e.ty)<58)takeDamage(32*diff[level][2]);
    particle(e.tx,e.ty,"#fc4949",32);
@@ -1310,13 +1326,23 @@ r(22,13,4,5,"#d59b57");
 r(14,9,3,2,"#ffbf68");
 r(19,9,3,2,"#ffbf68");
 }
+if(type===5){
+ // Hooded ranged hunter with a leather mantle and crossbow.
+ r(8,3,16,12,"#3d2927");r(10,1,12,5,"#201b24");
+ r(7,12,18,8,"#70452f");r(9,15,14,8,"#4c302b");
+ r(5,11,5,3,"#bd8751");r(22,11,5,3,"#bd8751");
+ r(23,16,10,3,"#b58a54");r(29,13,2,9,"#d4c08c");
+ r(11,8,4,2,"#ffc46d");r(18,8,4,2,"#ffc46d");
+ r(12,21,4,5,"#29212a");r(19,21,4,5,"#29212a");
+}
 if(type===6){
-r(9,4,14,10,"#55456f");
-r(11,2,10,4,"#8b7ac4");
-r(13,8,3,2,"#a9eaff");
-r(18,8,3,2,"#a9eaff");
-r(6,1,5,4,"#c5b4ff");
-r(21,1,5,4,"#c5b4ff");
+ // Ward mage: long violet robe, pointed hood and luminous staff.
+ r(7,12,18,13,"#342342");r(9,16,14,10,"#60427d");
+ r(10,5,12,9,"#7560a4");r(11,2,10,5,"#32233f");
+ r(12,8,3,2,"#b9efff");r(18,8,3,2,"#b9efff");
+ r(5,14,4,10,"#9c7bd1");r(23,14,4,10,"#9c7bd1");
+ r(27,4,2,23,"#b8a2d4");r(25,2,6,5,"#9beaff");r(26,3,4,3,"#e4faff");
+ r(13,20,6,2,"#c5a5ef");
 }
 }
 
@@ -1529,7 +1555,7 @@ if(x<-60||x>W+60||y<-60||y>H+65)continue;
 
 c.globalAlpha=e.hit>0?.35:e.type===1?.58:1;
 const enemyColors=["#bbb59b","#75b9c4","#ad3942","#74798d","#9e453c","#b08a55","#7869a9"];
-actor(x,y,e.type,enemyColors[e.type]||"#9e453c",e.big?2:1);
+actor(x+(e.big&&e.lunge>0?Math.cos(e.specialAngle||0)*8:0),y-(e.big&&e.lunge>0?5:0),e.type,enemyColors[e.type]||"#9e453c",e.big?2.2:1);
 c.globalAlpha=1;
 
 if(e.type===1)glow(x,y-12,17,"#6ce5ff");
@@ -1537,8 +1563,15 @@ if(e.type===5)glow(x,y-14,22,"#ff9b48");
 if(e.type===6)glow(x,y-15,28,"#8c79e8");
 if(e.big)glow(x,y-30,55,"#ff3535");
 if(e.big&&e.attackAnim>0){
- c.globalAlpha=e.attackAnim*1.8;c.strokeStyle="#ff6a50";c.lineWidth=3;
- c.beginPath();c.arc(x,y,30+(1-e.attackAnim)*75,0,Math.PI*2);c.stroke();c.globalAlpha=1;
+ const progress=1-e.attackAnim/.42;
+ c.save();c.translate(x,y-8);c.globalAlpha=Math.min(1,e.attackAnim*2.7);
+ c.rotate(-1.25+progress*2.5);
+ c.strokeStyle="#f1d2a0";c.lineWidth=5;c.lineCap="round";
+ c.beginPath();c.moveTo(9,3);c.quadraticCurveTo(35,-25,54,-8);c.stroke();
+ c.strokeStyle="#ff654e";c.lineWidth=2;
+ c.beginPath();c.arc(0,0,43,-1.05,1.05);c.stroke();
+ c.fillStyle="#ff9b63";c.beginPath();c.arc(0,0,7,0,Math.PI*2);c.fill();
+ c.restore();c.globalAlpha=1;
 }
 
 if(e.hp<e.max){
@@ -1648,7 +1681,7 @@ state="over";
 release();
 
 let earned=Math.floor(gold*(win?1:.7));
-
+if(win&&map===1&&level===2){save.ruinsClears=(Number(save.ruinsClears)||0)+1;}
 save.gold+=earned;
 save.best=Math.max(save.best,Math.floor(time));
 
@@ -1665,6 +1698,7 @@ panel(`
 Уровень: ${p.lv}
 </p>
 <p class="gold">+${earned} золота</p>
+${win&&map===1&&level===2?`<p>Победы на Кошмаре в Забытых руинах: ${save.ruinsClears}/7</p>`:""}
 ${win?"":`<p style="color:#e77373">
 Потеряно ${Math.floor(gold)-earned} золота</p>`}
 <button class="full start" onclick="start()">
