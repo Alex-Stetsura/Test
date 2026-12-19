@@ -429,48 +429,46 @@ const soundtrack = (() => {
  function playSfx(kind="normal",critical=false){
   if(!ctx||!enabled||!playing)return;
   const now=ctx.currentTime;
-  // Clearly separated impact signatures: tonal body plus a weapon-specific noise transient.
+  // Louder, unmistakable weapon-specific impact signatures.
   const presets={
-   normal:{start:520,end:180,wave:"triangle",level:.105,dur:.095,filter:2100,second:0,noise:.035,noiseFilter:1800},
-   fire:{start:185,end:48,wave:"sawtooth",level:.135,dur:.22,filter:780,second:92,noise:.095,noiseFilter:1250},
-   spear:{start:1120,end:260,wave:"triangle",level:.125,dur:.18,filter:5600,second:1740,noise:.045,noiseFilter:4600},
-   poison:{start:390,end:68,wave:"sine",level:.12,dur:.29,filter:1050,second:245,noise:.075,noiseFilter:680},
-   ice:{start:1720,end:640,wave:"sine",level:.14,dur:.32,filter:6800,second:2380,noise:.055,noiseFilter:7200},
-   gust:{start:285,end:52,wave:"sawtooth",level:.095,dur:.24,filter:520,second:115,noise:.105,noiseFilter:950},
-   dragon:{start:105,end:330,wave:"square",level:.12,dur:.23,filter:1250,second:62,noise:.055,noiseFilter:520},
-   lightning:{start:2050,end:125,wave:"square",level:.145,dur:.16,filter:4800,second:510,noise:.075,noiseFilter:3900},
-   melee:{start:210,end:72,wave:"triangle",level:.13,dur:.12,filter:950,second:420,noise:.065,noiseFilter:1450}
+   normal:{start:620,end:150,wave:"triangle",level:.115,dur:.105,filter:2600,second:0,noise:.10,noiseFilter:2400},
+   fire:{start:155,end:42,wave:"sawtooth",level:.145,dur:.24,filter:950,second:88,noise:.16,noiseFilter:1250},
+   spear:{start:1180,end:260,wave:"triangle",level:.15,dur:.17,filter:5800,second:1740,noise:.12,noiseFilter:5200},
+   poison:{start:520,end:58,wave:"sine",level:.135,dur:.29,filter:1350,second:310,noise:.14,noiseFilter:900},
+   ice:{start:1760,end:490,wave:"sine",level:.155,dur:.31,filter:6800,second:2360,noise:.13,noiseFilter:6100},
+   gust:{start:380,end:48,wave:"sawtooth",level:.12,dur:.24,filter:850,second:145,noise:.18,noiseFilter:1150},
+   dragon:{start:105,end:440,wave:"square",level:.15,dur:.22,filter:1700,second:68,noise:.13,noiseFilter:780},
+   lightning:{start:2050,end:125,wave:"square",level:.16,dur:.16,filter:4700,second:520,noise:.18,noiseFilter:4300},
+   melee:{start:285,end:72,wave:"triangle",level:.15,dur:.12,filter:1450,second:430,noise:.12,noiseFilter:1800}
   };
   const q=presets[kind]||presets.normal;
   const peak=q.level*(critical?1.22:1);
   const makeVoice=(freq,end,wave,level,dur,filter,delay=0)=>{
-   const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter();
-   const at=now+delay;
-   o.type=wave;
-   o.frequency.setValueAtTime(freq,at);
+   const o=ctx.createOscillator(),g=ctx.createGain(),f=ctx.createBiquadFilter(),at=now+delay;
+   o.type=wave;o.frequency.setValueAtTime(freq,at);
    o.frequency.exponentialRampToValueAtTime(Math.max(28,end),at+dur);
    f.type="lowpass";f.frequency.setValueAtTime(filter,at);
-   g.gain.setValueAtTime(.0001,at);
-   g.gain.exponentialRampToValueAtTime(level,at+.004);
+   g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(level,at+.004);
    g.gain.exponentialRampToValueAtTime(.0001,at+dur+.045);
-   o.connect(f);f.connect(g);g.connect(master);
-   o.start(at);o.stop(at+dur+.06);
+   o.connect(f);f.connect(g);g.connect(master);o.start(at);o.stop(at+dur+.06);
   };
-  const makeNoise=(level,dur,filter,delay=0)=>{
-   const at=now+delay,length=Math.max(128,Math.floor(ctx.sampleRate*dur));
+  const makeNoise=(level,filter,dur,delay=0)=>{
+   const length=Math.max(1,Math.floor(ctx.sampleRate*dur));
    const buffer=ctx.createBuffer(1,length,ctx.sampleRate),data=buffer.getChannelData(0);
    for(let i=0;i<length;i++)data[i]=(Math.random()*2-1)*(1-i/length);
-   const source=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();
-   source.buffer=buffer;f.type="bandpass";f.frequency.setValueAtTime(filter,at);f.Q.value=kind==="ice"?1.8:0.8;
-   g.gain.setValueAtTime(.0001,at);
-   g.gain.exponentialRampToValueAtTime(Math.max(.0002,level*(critical?1.2:1)),at+.003);
+   const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain(),at=now+delay;
+   src.buffer=buffer;f.type="bandpass";f.frequency.setValueAtTime(filter,at);f.Q.value=kind==="ice"?1.8:0.8;
+   g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(level*(critical?1.2:1),at+.004);
    g.gain.exponentialRampToValueAtTime(.0001,at+dur);
-   source.connect(f);f.connect(g);g.connect(master);source.start(at);source.stop(at+dur+.01);
+   src.connect(f);f.connect(g);g.connect(master);src.start(at);src.stop(at+dur+.01);
   };
   makeVoice(q.start,q.end,q.wave,peak,q.dur,q.filter);
-  if(q.second)makeVoice(q.second,Math.max(35,q.second*.42),kind==="ice"||kind==="spear"?"sine":"triangle",peak*.42,q.dur*.78,Math.min(7600,q.filter*1.7),.006);
-  if(q.noise)makeNoise(q.noise,q.dur*.72,q.noiseFilter,.001);
-  if(kind==="lightning")makeVoice(3100,380,"sawtooth",peak*.34,.055,6200,.002);
+  if(q.second)makeVoice(q.second,Math.max(32,q.second*.42),kind==="ice"||kind==="spear"?"sine":"triangle",peak*.48,q.dur*.8,Math.min(7600,q.filter*1.65),.012);
+  makeNoise(q.noise,q.noiseFilter,kind==="ice"?.075:kind==="poison"?.12:.065,.002);
+  if(kind==="poison"){makeVoice(92,38,"sine",peak*.62,.18,480,.035);makeVoice(680,210,"sine",peak*.3,.12,1150,.09);}
+  if(kind==="dragon"){makeVoice(72,34,"sawtooth",peak*.65,.2,520,.015);}
+  if(kind==="lightning"){makeNoise(peak*.9,5600,.045,.008);makeVoice(2900,320,"sawtooth",peak*.48,.065,6200,.004);}
+  if(kind==="fire"){makeNoise(peak*.85,1700,.12,.018);}
  }
  function schedule(){clearInterval(timer);hit();timer=setInterval(hit,mode==="boss"?1250:themes[themeIndex].pulse);}
  function planTransition(){clearTimeout(transitionTimer);if(!playing||mode==="boss")return;
