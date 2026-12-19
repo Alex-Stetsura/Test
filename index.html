@@ -345,15 +345,17 @@ ${save.awards.includes(i)?"🏆":"🔒"} ${a}
 `);
 }
 
-/* Procedural dark-fantasy soundtrack with several evolving themes. */
+/* Six distinct procedural dark-fantasy compositions with smooth transitions. */
 const soundtrack = (() => {
  let ctx=null, master=null, buses=[], active=0, timer=null, transitionTimer=null, mode="ambient", step=0;
  let enabled=true, volume=.28, playing=false, themeIndex=0;
  const themes=[
-  {name:"Ashen Keep",roots:[55,65.41,73.42,61.74,55,49,58.27,65.41],scale:[1,1.19,1.5,1.34,1.12,1.5,1.78,1.34],pulse:3900,colour:0},
-  {name:"Sunken Cathedral",roots:[49,58.27,65.41,73.42,55,65.41,58.27,49],scale:[1,1.2,1.5,1.26,1.12,1.5,1.68,1.26],pulse:4200,colour:1},
-  {name:"The Hollow March",roots:[65.41,73.42,82.41,73.42,61.74,65.41,55,61.74],scale:[1,1.12,1.34,1.5,1.34,1.12,1.5,1.78],pulse:3300,colour:2},
-  {name:"Forgotten Throne",roots:[55,61.74,73.42,82.41,73.42,65.41,58.27,55],scale:[1,1.26,1.5,1.78,1.5,1.34,1.12,1.26],pulse:4500,colour:3}
+  {name:"Ashen Keep",roots:[55,65.41,73.42,61.74,55,49,58.27,65.41],scale:[1,1.19,1.5,1.34,1.12,1.5,1.78,1.34],pulse:3900,colour:0,bass:"triangle",lead:"sine",motif:[0,2,4,2,5,4,2,1],rhythm:2},
+  {name:"Sunken Cathedral",roots:[49,58.27,65.41,73.42,55,65.41,58.27,49],scale:[1,1.2,1.5,1.26,1.12,1.5,1.68,1.26],pulse:4300,colour:1,bass:"sine",lead:"triangle",motif:[0,3,5,4,2,5,3,1],rhythm:3},
+  {name:"The Hollow March",roots:[65.41,73.42,82.41,73.42,61.74,65.41,55,61.74],scale:[1,1.12,1.34,1.5,1.34,1.12,1.5,1.78],pulse:3400,colour:2,bass:"sawtooth",lead:"sine",motif:[0,1,3,5,3,1,4,2],rhythm:1},
+  {name:"Forgotten Throne",roots:[55,61.74,73.42,82.41,73.42,65.41,58.27,55],scale:[1,1.26,1.5,1.78,1.5,1.34,1.12,1.26],pulse:4700,colour:3,bass:"triangle",lead:"sawtooth",motif:[0,4,2,6,5,3,1,4],rhythm:4},
+  {name:"The Black Reliquary",roots:[46.25,55,61.74,69.3,58.27,51.91,46.25,41.2],scale:[1,1.2,1.42,1.5,1.78,1.5,1.34,1.12],pulse:3600,colour:4,bass:"sawtooth",lead:"triangle",motif:[0,5,2,4,7,4,2,1],rhythm:2},
+  {name:"Crown of Cinders",roots:[58.27,69.3,77.78,87.31,73.42,65.41,58.27,51.91],scale:[1,1.25,1.5,1.68,1.34,1.12,1.5,1.78],pulse:4100,colour:5,bass:"sine",lead:"sawtooth",motif:[0,3,6,4,1,5,2,7],rhythm:1}
  ];
  function init(){
   if(ctx)return;
@@ -371,10 +373,12 @@ const soundtrack = (() => {
  }
  function hit(){
   if(!ctx||!enabled||!playing)return;
-  const theme=themes[themeIndex],root=theme.roots[Math.floor(step/4)%theme.roots.length],t=ctx.currentTime,b=active;
-  note(b,root*.5,8,"triangle",.075,t,320);note(b,root,6.5,"sine",.025,t+.1,620);
-  if(step%2===0)note(b,root*1.5,4.6,"sine",.012,t+.3,880);
-  if(step%4===0)note(b,root*2,3.8,"triangle",.009,t+.65,1050);
+  const theme=themes[themeIndex],bar=Math.floor(step/4),root=theme.roots[bar%theme.roots.length],t=ctx.currentTime,b=active;
+  const degree=theme.motif[step%theme.motif.length],tone=theme.scale[degree%theme.scale.length];
+  note(b,root*.5,theme.pulse/500,""+theme.bass,.065,t,theme.colour===4?210:340);
+  if(step%theme.rhythm===0)note(b,root,theme.pulse/650,theme.lead,.018,t+.12,theme.colour===3?1450:780);
+  if(step%2===0)note(b,root*tone,theme.pulse/850,theme.lead,.014,t+.28,theme.colour===1?1250:980);
+  if(step%4===0)note(b,root*2*theme.scale[(degree+2)%theme.scale.length],2.7,"triangle",.008,t+.55,theme.colour===5?1700:1100);
   if(mode==="boss"){
    const m=theme.scale[(step+(theme.colour*2))%theme.scale.length];
    note(b,root*m,2.8,"sawtooth",.025,t+.15,1050);
@@ -385,8 +389,7 @@ const soundtrack = (() => {
  }
  function schedule(){clearInterval(timer);hit();timer=setInterval(hit,mode==="boss"?1850:themes[themeIndex].pulse);}
  function planTransition(){clearTimeout(transitionTimer);if(!playing||mode==="boss")return;
-  const delay=180000+Math.random()*120000;
-  transitionTimer=setTimeout(()=>{if(!playing||mode==="boss")return;crossfadeTheme();},delay);
+  transitionTimer=setTimeout(()=>{if(!playing||mode==="boss")return;crossfadeTheme();},300000);
  }
  function crossfadeTheme(){
   if(!ctx||!playing||!enabled)return;
