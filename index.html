@@ -401,18 +401,64 @@ function updateMorbiusBoss(e,dt,n){
 }
 function worldMap(returnToGame=false){
  if(!save.mapChart){toast("Сначала купи карту в магазине");return;}
- panel(`<div class="title-kicker">Разведка · Первая локация</div><h2>ЛЕС ПРОКЛЯТЫХ</h2>
- <p>Первая метка — След крови. До тайников и пасхалок предстоит долгий путь: около 3–4 минут непрерывного движения в одну сторону.</p>
- <div style="position:relative;height:270px;border:1px solid #766347;background:radial-gradient(ellipse at 50% 48%,#394438,#1b2b29 55%,#111b20);overflow:hidden;margin:12px 0">
- <div style="position:absolute;inset:12px;border:1px dashed #9c9b6b66"></div>
- <div style="position:absolute;left:12%;top:18%;color:#d9c38b">✦ Старый тракт</div>
- <div style="position:absolute;left:43%;top:42%;color:#f0d18a;font-size:22px">⌖</div>
- <div style="position:absolute;left:48%;top:51%;color:#e5c88c;font-size:10px">Алтарь</div>
- <div style="position:absolute;left:18%;top:62%;font-size:23px;color:#c5a6d9">?</div><div style="position:absolute;left:21%;top:70%;font-size:8px;color:#d9b4e7">СЛЕД КРОВИ</div>
- <div style="position:absolute;right:18%;top:25%;font-size:23px;color:#c5a6d9">?</div>
- <div style="position:absolute;right:24%;bottom:16%;font-size:23px;color:#c5a6d9">?</div>
- <div style="position:absolute;left:8%;bottom:8%;font-size:9px;color:#a9b4a0">НЕИЗВЕДАННАЯ ЗЕМЛЯ</div></div>
- <p class="gold">След крови · подойди к знаку в Лесу проклятых, чтобы раскрыть тайну.</p>${returnToGame?'<button class="full start" onclick="resume()">ВЕРНУТЬСЯ В ИГРУ</button>':'<button class="full" onclick="main()">НАЗАД</button>'}`);
+ panel(`<style>
+ .atlas-wrap{position:relative;margin:14px 0 12px;border:1px solid #9a8054;background:#18211e;overflow:hidden;box-shadow:0 12px 32px #0009,inset 0 0 35px #000b}
+ .atlas-map{display:block;width:100%;height:auto;min-height:270px}
+ .atlas-map .mist{animation:atlasMist 19s ease-in-out infinite alternate}
+ .atlas-map .mist.m2{animation-duration:26s;animation-delay:-8s}
+ .atlas-map .route{stroke-dasharray:7 10;animation:atlasRoute 13s linear infinite}
+ .atlas-map .pulse{transform-box:fill-box;transform-origin:center;animation:atlasPulse 2.2s ease-out infinite}
+ .atlas-map .pulse.delay{animation-delay:1.1s}
+ .atlas-map .traveller{animation:atlasTravel 9s ease-in-out infinite alternate}
+ .atlas-map .lantern{animation:atlasGlow 2s ease-in-out infinite alternate}
+ .atlas-map .compass{transform-box:fill-box;transform-origin:center;animation:atlasCompass 18s linear infinite}
+ .atlas-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 15px;padding:9px 10px;background:#0d1212;border-top:1px solid #786746;color:#c5b894;font-size:9px;letter-spacing:.07em}
+ .atlas-legend span{display:inline-flex;align-items:center;gap:5px}
+ .atlas-dot{width:7px;height:7px;border-radius:50%;display:inline-block;box-shadow:0 0 8px currentColor}
+ .atlas-note{color:#aaa18c;font-size:10px;line-height:1.55}
+ @keyframes atlasMist{from{transform:translate(-12px,4px);opacity:.12}to{transform:translate(18px,-8px);opacity:.3}}
+ @keyframes atlasRoute{to{stroke-dashoffset:-170}}
+ @keyframes atlasPulse{0%{opacity:.85;transform:scale(.45)}100%{opacity:0;transform:scale(2.8)}}
+ @keyframes atlasTravel{from{transform:translate(0,0)}to{transform:translate(22px,-12px)}}
+ @keyframes atlasGlow{from{opacity:.55;filter:drop-shadow(0 0 2px #e6bd70)}to{opacity:1;filter:drop-shadow(0 0 9px #f4d18a)}}
+ @keyframes atlasCompass{to{transform:rotate(360deg)}}
+ @media(prefers-reduced-motion:reduce){.atlas-map *{animation:none!important}}
+ </style>
+ <div class="title-kicker">Картографическая летопись · I</div><h2>ЛЕС ПРОКЛЯТЫХ</h2>
+ <p class="atlas-note">Чернила ещё не высохли. Туман скрывает дальние тропы, а найденные ориентиры отмечены на пергаменте.</p>
+ <div class="atlas-wrap">
+ <svg class="atlas-map" viewBox="0 0 640 410" role="img" aria-label="Схематичная анимированная карта Леса проклятых">
+  <defs>
+   <linearGradient id="atlasPaper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#39443a"/><stop offset=".48" stop-color="#202d29"/><stop offset="1" stop-color="#121d20"/></linearGradient>
+   <radialGradient id="atlasFog"><stop stop-color="#9ca88a" stop-opacity=".42"/><stop offset="1" stop-color="#9ca88a" stop-opacity="0"/></radialGradient>
+   <pattern id="atlasGrain" width="31" height="31" patternUnits="userSpaceOnUse"><path d="M2 7l5-2m11 18l7-3M20 3l2 1" stroke="#c8b98a" stroke-opacity=".12" fill="none"/></pattern>
+   <filter id="atlasGlow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="640" height="410" fill="url(#atlasPaper)"/><rect width="640" height="410" fill="url(#atlasGrain)"/>
+  <path d="M-20 305Q75 250 120 290T235 265T360 302T500 255T670 282M-10 322Q80 270 130 310T250 286T375 322T510 276T660 302" fill="none" stroke="#9caa83" stroke-opacity=".18" stroke-width="2"/>
+  <g fill="#101a19" stroke="#71806b" stroke-opacity=".45" stroke-width="2">
+   <path d="M45 95l18-42 17 42-9-8-8 17-8-17zM89 135l20-49 20 49-11-9-9 19-9-19zM155 72l18-42 18 42-9-8-9 17-9-17zM220 118l21-50 21 50-11-9-10 20-10-20zM490 93l21-50 21 50-11-9-10 20-10-20zM550 145l19-45 19 45-10-8-9 18-9-18zM470 330l20-48 20 48-10-8-10 19-10-19zM90 350l18-43 18 43-9-7-9 17-9-17z"/>
+  </g>
+  <g fill="none" stroke="#a9a078" stroke-opacity=".2"><path d="M20 190q80-65 150 0t150 0t150 0t150 0M-5 215q80-65 150 0t150 0t150 0t150 0"/><path d="M300 10q-45 65 0 115t0 115t0 150M325 0q-45 65 0 115t0 115t0 150"/></g>
+  <g class="mist"><ellipse cx="145" cy="210" rx="125" ry="62" fill="url(#atlasFog)"/><ellipse cx="450" cy="170" rx="145" ry="72" fill="url(#atlasFog)"/></g>
+  <g class="mist m2"><ellipse cx="340" cy="340" rx="155" ry="55" fill="url(#atlasFog)"/></g>
+  <path d="M115 315C165 265 205 240 260 220S355 174 390 135S480 90 540 115" fill="none" stroke="#d7bc7c" stroke-opacity=".18" stroke-width="8"/>
+  <path class="route" d="M115 315C165 265 205 240 260 220S355 174 390 135S480 90 540 115" fill="none" stroke="#e0c27e" stroke-width="2.5"/>
+  <g fill="#d9c18a" font-family="Georgia,serif" font-size="13" letter-spacing="1"><text x="54" y="46">СТАРЫЙ ТРАКТ</text><text x="430" y="54">ЗАБЫТЫЕ ЗЕМЛИ</text><text x="25" y="390" font-size="10" opacity=".7">НЕИЗВЕДАННАЯ ТЕРРИТОРИЯ</text></g>
+  <g transform="translate(260 220)"><circle class="pulse" r="13" fill="none" stroke="#f1ca78" stroke-width="2"/><circle class="pulse delay" r="13" fill="none" stroke="#f1ca78" stroke-width="2"/><path d="M0-12l9 12-9 12-9-12z" fill="#d9b66d" stroke="#fff0bd"/><text x="15" y="4" fill="#f3d89a" font-size="12">АЛТАРЬ</text></g>
+  <g transform="translate(115 315)"><circle r="8" fill="#c6a5d6" opacity=".18"/><circle class="pulse" r="8" fill="none" stroke="#d4a9e8" stroke-width="2"/><path d="M0-10l8 14h-16z" fill="#d4a9e8" stroke="#f4dcff"/><text x="13" y="4" fill="#e2c7ee" font-size="12">СЛЕД КРОВИ</text></g>
+  <g transform="translate(390 135)"><circle class="pulse delay" r="10" fill="none" stroke="#a5b7a0" stroke-width="2"/><text x="-5" y="5" fill="#d0d5bd" font-size="23">?</text></g>
+  <g transform="translate(540 115)"><circle class="pulse" r="10" fill="none" stroke="#a5b7a0" stroke-width="2"/><text x="-5" y="5" fill="#d0d5bd" font-size="23">?</text></g>
+  <g class="traveller" transform="translate(185 255)" filter="url(#atlasGlow)"><circle r="5" fill="#f0d18a"/><path d="M0-13l4 8-4 5-4-5z" fill="#fff1bc"/></g>
+  <g class="compass" transform="translate(585 330)"><circle r="28" fill="#101817" fill-opacity=".72" stroke="#bca475"/><path d="M0-22L6 0 0 22-6 0z" fill="#d9c28d"/><path d="M-22 0L0-6 22 0 0 6z" fill="#66776c"/><circle r="4" fill="#f2d89e"/></g>
+  <text x="585" y="292" text-anchor="middle" fill="#d7c49b" font-size="12" font-family="Georgia">N</text>
+  <rect x="8" y="8" width="624" height="394" fill="none" stroke="#a58a5a" stroke-opacity=".7" stroke-width="2"/><rect x="14" y="14" width="612" height="382" fill="none" stroke="#d3bd8b" stroke-opacity=".18"/>
+ </svg>
+ <div class="atlas-legend"><span><i class="atlas-dot" style="background:#d4a9e8;color:#d4a9e8"></i>СЕКРЕТ</span><span><i class="atlas-dot" style="background:#d9b66d;color:#d9b66d"></i>АЛТАРЬ</span><span><i class="atlas-dot" style="background:#f0d18a;color:#f0d18a"></i>ТВОЙ ПУТЬ</span><span><i class="atlas-dot" style="background:#a5b7a0;color:#a5b7a0"></i>НЕИЗВЕДАНО</span></div>
+ </div>
+ <p class="gold">След крови · подойди к знаку в Лесу проклятых, чтобы раскрыть тайну.</p>
+ <p class="atlas-note">Карта схематичная: пунктир показывает ориентир маршрута, а не точную геометрию мира. Неизведанные метки пока обозначают будущие места для секретов.</p>
+ ${returnToGame?'<button class="full start" onclick="resume()">ВЕРНУТЬСЯ В ИГРУ</button>':'<button class="full" onclick="main()">НАЗАД</button>'}`);
 }
 function openWorldMap(){
  if(state!=="play")return;
