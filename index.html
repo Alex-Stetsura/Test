@@ -553,8 +553,11 @@ toast(map?"Проклятые руины":"Лес проклятых");
 }
 
 function spawn(big=false){
-let a=rnd(0,Math.PI*2);
-let r=Math.hypot(W,H)*.72+25;
+const forward=Math.atan2(p.dy||0,p.dx||1);
+const a=Math.random()<.72
+ ? forward+rnd(-1.05,1.05)
+ : rnd(0,Math.PI*2);
+const r=Math.hypot(W,H)*.68+35;
 
 let type=big?4:
 Math.floor(rnd(0,Math.min(4,2+time/35)));
@@ -574,7 +577,9 @@ let e={
 x:p.x+Math.cos(a)*r,
 y:p.y+Math.sin(a)*r,
 hp,max:hp,type,
-speed:values[1]+Math.min(18,time/30),
+speed:big
+ ? Math.max(values[1]+Math.min(18,time/30),p.speed*1.22+10)
+ : Math.max(values[1]+Math.min(18,time/30),p.speed*1.02+4),
 damage:values[2]*diff[level][2],
 hit:0,bladeCD:0,
 dead:false,big,
@@ -864,7 +869,7 @@ spawnCD-=dt;
 
 if(spawnCD<=0&&enemies.length<130){
 spawn();
-spawnCD=Math.max(.14,.7-time*.002);
+spawnCD=Math.max(.12,.58-time*.0018);
 }
 
 if(time>=nextBoss&&!boss){
