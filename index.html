@@ -228,9 +228,8 @@ $("toast").classList.add("hidden");
 function award(i){
 if(save.awards.includes(i))return;
 save.awards.push(i);
-save.gold+=30;
 store();
-toast("🏆 "+awards[i]+" +30");
+toast("🏆 "+awards[i]);
 }
 
 function panel(html){
