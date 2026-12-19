@@ -400,7 +400,7 @@ function updateMorbiusBoss(e,dt,n){
 function worldMap(){
  if(!save.mapChart){toast("Сначала купи карту в магазине");return;}
  panel(`<div class="title-kicker">Разведка · Первая локация</div><h2>ЛЕС ПРОКЛЯТЫХ</h2>
- <p>Первая метка — След крови. Доберись до неё во время забега: там скрывается тот, чьё имя стёрто из летописей.</p>
+ <p>Первая метка — След крови. До тайников и пасхалок предстоит долгий путь: около 3–4 минут непрерывного движения в одну сторону.</p>
  <div style="position:relative;height:270px;border:1px solid #766347;background:radial-gradient(ellipse at 50% 48%,#394438,#1b2b29 55%,#111b20);overflow:hidden;margin:12px 0">
  <div style="position:absolute;inset:12px;border:1px dashed #9c9b6b66"></div>
  <div style="position:absolute;left:12%;top:18%;color:#d9c38b">✦ Старый тракт</div>
@@ -1209,7 +1209,7 @@ if(e.dead)continue;
 
 if(!b.hitTargets.includes(e)&&dist(b,e)<(e.big?23:10)){
 hit(e,b.damage,b.kind|| (b.fire?"fire":"normal"));
-particle(b.x,b.y,b.kind==="spear"?"#d8d1c0":b.kind==="ice"?"#8ceaff":b.kind==="dragon"?"#85858a":b.kind==="poison"?"#82b84e":b.fire?"#ff8b41":"#96caff");
+particle(b.x,b.y,b.kind==="bat"?"#a43d63":b.kind==="arrow"?"#e7bd52":b.kind==="spear"?"#d8d1c0":b.kind==="ice"?"#8ceaff":b.kind==="dragon"?"#85858a":b.kind==="poison"?"#82b84e":b.fire?"#ff8b41":"#96caff");
 if(b.kind==="ice")e.frozen=Math.max(e.frozen||0,1.1+b.damage*.004+p.ice*.35);
 if(b.kind==="poison")poisonPools.push({x:e.x,y:e.y,radius:34+p.poison*5,life:3.2+p.poison*.45,damage:b.damage*.28,acc:0});
 if(b.kind==="spear"||b.kind==="bat"||b.kind==="arrow"){b.hitTargets.push(e);b.pierce--;if(b.pierce<=0)b.life=0;continue;}
@@ -2014,7 +2014,7 @@ requestAnimationFrame(loop);
 <script src="settings.js?v=032"></script>
 
 <script
- src="graphics.js?v=morbius1"
+ src="graphics.js?v=morbius2"
  onerror="alert('Ошибка загрузки graphics.js')">
 </script>
 
