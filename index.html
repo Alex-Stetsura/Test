@@ -582,8 +582,8 @@ if(big){
 }else{
  const guardianAlive=enemies.some(e=>!e.dead&&e.type===6);
  const roll=Math.random();
- if(time>75&&!guardianAlive&&roll<.018)type=6;
- else if(time>35&&roll<.16)type=5;
+ if(time>55&&!guardianAlive&&roll<.075)type=6;
+ else if(time>28&&roll<.24)type=5;
  else type=Math.floor(rnd(0,Math.min(4,2+time/35)));
 }
 
@@ -1326,22 +1326,26 @@ r(14,9,3,2,"#ffbf68");
 r(19,9,3,2,"#ffbf68");
 }
 if(type===5){
- // Hooded ranged hunter with a leather mantle and crossbow.
- r(8,3,16,12,"#3d2927");r(10,1,12,5,"#201b24");
- r(7,12,18,8,"#70452f");r(9,15,14,8,"#4c302b");
- r(5,11,5,3,"#bd8751");r(22,11,5,3,"#bd8751");
- r(23,16,10,3,"#b58a54");r(29,13,2,9,"#d4c08c");
- r(11,8,4,2,"#ffc46d");r(18,8,4,2,"#ffc46d");
- r(12,21,4,5,"#29212a");r(19,21,4,5,"#29212a");
+ // Archer: dark hood, rust-red cloak, clearly visible bow and quiver.
+ r(7,3,18,13,"#211b25");r(10,1,12,5,"#10121b");
+ r(6,12,20,10,"#8a432c");r(9,15,14,9,"#5a3029");
+ r(4,11,5,5,"#bd8751");r(23,11,5,5,"#bd8751");
+ r(7,17,5,7,"#c39a58");r(22,17,5,7,"#c39a58");
+ // Tall curved bow and bright arrow on the right side.
+ r(28,5,2,22,"#d8b36b");r(26,4,2,3,"#d8b36b");r(26,25,2,3,"#d8b36b");
+ r(29,13,9,2,"#ead9aa");r(36,11,3,2,"#ead9aa");
+ r(11,8,4,2,"#ffcf70");r(18,8,4,2,"#ffcf70");
+ r(12,23,4,5,"#24202a");r(19,23,4,5,"#24202a");
 }
 if(type===6){
- // Ward mage: long violet robe, pointed hood and luminous staff.
- r(7,12,18,13,"#342342");r(9,16,14,10,"#60427d");
- r(10,5,12,9,"#7560a4");r(11,2,10,5,"#32233f");
- r(12,8,3,2,"#b9efff");r(18,8,3,2,"#b9efff");
- r(5,14,4,10,"#9c7bd1");r(23,14,4,10,"#9c7bd1");
- r(27,4,2,23,"#b8a2d4");r(25,2,6,5,"#9beaff");r(26,3,4,3,"#e4faff");
- r(13,20,6,2,"#c5a5ef");
+ // Ward mage: unmistakable long purple robe, hood, glowing runes and staff.
+ r(6,12,20,16,"#30203f");r(8,17,16,11,"#6e4290");
+ r(10,5,12,10,"#9271bd");r(11,1,10,6,"#2b1d3b");
+ r(12,8,3,3,"#d5faff");r(18,8,3,3,"#d5faff");
+ r(4,14,4,12,"#a27bd1");r(24,14,4,12,"#a27bd1");
+ r(27,2,3,26,"#d4c4e7");r(25,0,7,5,"#8cecff");r(26,1,5,3,"#f4ffff");
+ r(11,20,12,3,"#d5a8ff");r(14,24,6,2,"#e7d2ff");
+ r(8,27,16,2,"#b88be7");
 }
 }
 
