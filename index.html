@@ -197,7 +197,8 @@ const heroes=[
 ["Морбиус",132,24,80,.48,"#9d3e62"]
 ];
 const lockedHeroes=["Морбиус","Берсерк","Проклятый рыцарь","Ведьма","Паладин","Дуэлянт","Шаман","Кровопийца","Стрелок","Монах","Повелительница теней","Изгнанник"];
-const morbiusPoint={x:-240,y:260};
+const morbiusPoint={x:-17000,y:0};
+const morbiusArenaRadius=170;
 let morbiusFight=false,morbiusEncounterDone=false;
 
 const diff=[
@@ -353,6 +354,15 @@ function purchaseItem(id){
  if((id==="mapChart"&&save.mapChart)||(id==="bestiary"&&save.bestiary)||(id==="purse"&&save.purse>=3)||(id==="soulStone"&&(save.soulStone||save.pendingSoul))||(["midas","clock","morbius"].includes(id)&&save[id]))return;
  save.gold-=price;if(id==="purse")save.purse++;else save[id]=true;
  store();toast("ПРИОБРЕТЕНО: "+id.toUpperCase());shop();
+}
+function drawMorbiusArena(){
+ const x=X(morbiusPoint.x),y=Y(morbiusPoint.y),rx=morbiusArenaRadius,ry=morbiusArenaRadius*.72;
+ c.save();c.beginPath();c.ellipse(x,y,rx+12,ry+12,0,0,Math.PI*2);c.strokeStyle="#100f16";c.lineWidth=42;c.stroke();
+ c.beginPath();c.ellipse(x,y-8,rx,ry,0,0,Math.PI*2);c.strokeStyle="#3a3940";c.lineWidth=34;c.stroke();
+ c.beginPath();c.ellipse(x,y-10,rx-2,ry-2,0,0,Math.PI*2);c.strokeStyle="#77716b";c.lineWidth=5;c.stroke();
+ c.beginPath();c.ellipse(x,y+7,rx-5,ry-5,0,0,Math.PI*2);c.strokeStyle="#17151d";c.lineWidth=7;c.stroke();
+ for(let i=0;i<32;i++){const a=i*Math.PI*2/32,px=x+Math.cos(a)*rx,py=y-8+Math.sin(a)*ry;c.save();c.translate(px,py);c.rotate(a);c.strokeStyle="#24232b";c.lineWidth=3;c.beginPath();c.moveTo(-7,-17);c.lineTo(-7,16);c.moveTo(7,-17);c.lineTo(7,16);c.stroke();c.fillStyle="#514e55";c.fillRect(-10,-19,20,5);c.restore();}
+ c.restore();
 }
 function drawMorbiusScene(){
  const x=X(morbiusPoint.x),y=Y(morbiusPoint.y);if(x<-100||x>W+100||y<-100||y>H+100)return;
@@ -837,18 +847,10 @@ if(hero===0&&!fire){
 }
 let angle=Math.atan2(e.y-p.y,e.x-p.x);
 let count=fire?p.fire:p.multi;
-
 for(let i=0;i<count;i++){
-let a=angle+(i-(count-1)/2)*.17;
-
-shots.push({
-x:p.x,y:p.y,
-vx:Math.cos(a)*p.projectileSpeed,
-vy:Math.sin(a)*p.projectileSpeed,
-life:1.4,fire,
-damage:p.damage*(fire?(p.evoFire?1.8:1.35):(p.evoMulti?1.35:1)),
-pierce:p.evoMulti?2:1,hitTargets:[]
-});
+ let a=angle+(i-(count-1)/2)*.17;
+ const kind=hero===3?"bat":hero===2?"arrow":undefined;
+ shots.push({x:p.x,y:p.y,vx:Math.cos(a)*p.projectileSpeed*(hero===3?1.12:1),vy:Math.sin(a)*p.projectileSpeed*(hero===3?1.12:1),life:1.4,fire,damage:p.damage*(fire?(p.evoFire?1.8:1.35):(p.evoMulti?1.35:1))*(hero===3?1.08:1),pierce:p.evoMulti?2:1,hitTargets:[],kind});
 }
 }
 
@@ -1041,6 +1043,8 @@ particle(p.x,p.y,"#75ccc6",1);
 
 p.x+=dx*p.speed*dt;
 p.y+=dy*p.speed*dt;
+// Каменная арена Морбиуса — физическая граница, а не декорация.
+if(morbiusFight){const ax=p.x-morbiusPoint.x,ay=p.y-morbiusPoint.y,ad=Math.hypot(ax,ay)||1,limit=morbiusArenaRadius-28;if(ad>limit){p.x=morbiusPoint.x+ax/ad*limit;p.y=morbiusPoint.y+ay/ad*limit;}}
 
 p.hp=Math.min(p.max,p.hp+p.regen*dt);
 
@@ -1125,7 +1129,7 @@ if(!(e.frozen>0)){
 
 if(!e.morbiusBoss&&n<size+3)takeDamage(e.damage);
 
-if(e.morbiusBoss){updateMorbiusBoss(e,dt,n);}
+if(e.morbiusBoss){updateMorbiusBoss(e,dt,n);const bx=e.x-morbiusPoint.x,by=e.y-morbiusPoint.y,bd=Math.hypot(bx,by)||1,limit=morbiusArenaRadius-35;if(bd>limit){e.x=morbiusPoint.x+bx/bd*limit;e.y=morbiusPoint.y+by/bd*limit;}}
 else if(e.big){
  e.attackAnim=Math.max(0,(e.attackAnim||0)-dt);
  e.lunge=Math.max(0,(e.lunge||0)-dt);
@@ -1208,7 +1212,7 @@ hit(e,b.damage,b.kind|| (b.fire?"fire":"normal"));
 particle(b.x,b.y,b.kind==="spear"?"#d8d1c0":b.kind==="ice"?"#8ceaff":b.kind==="dragon"?"#85858a":b.kind==="poison"?"#82b84e":b.fire?"#ff8b41":"#96caff");
 if(b.kind==="ice")e.frozen=Math.max(e.frozen||0,1.1+b.damage*.004+p.ice*.35);
 if(b.kind==="poison")poisonPools.push({x:e.x,y:e.y,radius:34+p.poison*5,life:3.2+p.poison*.45,damage:b.damage*.28,acc:0});
-if(b.kind==="spear"){b.hitTargets.push(e);b.pierce--;if(b.pierce<=0)b.life=0;continue;}
+if(b.kind==="spear"||b.kind==="bat"||b.kind==="arrow"){b.hitTargets.push(e);b.pierce--;if(b.pierce<=0)b.life=0;continue;}
 
 if(b.fire){
 for(let o of enemies){
@@ -1614,7 +1618,7 @@ glow(W/2,H/2-10,95,"#ffdda5");
 world();
 
 if(!morbiusEncounterDone&&!morbiusFight)drawMorbiusScene();
-if(morbiusFight){const bx=X(morbiusPoint.x),by=Y(morbiusPoint.y);c.save();c.globalAlpha=.65;c.strokeStyle="#8d4a9e";c.lineWidth=3;c.setLineDash([8,5]);c.beginPath();c.arc(bx,by,185+Math.sin(anim*3)*3,0,Math.PI*2);c.stroke();c.setLineDash([]);c.restore();}
+if(morbiusFight)drawMorbiusArena();
 if(soulCache){let sx=X(soulCache.x),sy=Y(soulCache.y);glow(sx,sy-10,32,"#b68bff");rect(sx-8,sy-5,16,10,"#5b3b76");rect(sx-5,sy-9,10,5,"#c49aff");rect(sx-2,sy-12,4,4,"#f0d8ff");}
 if(altar&&!altar.used){
 let x=X(altar.x),y=Y(altar.y);
@@ -1697,7 +1701,7 @@ rect(x-10,y-(e.big?65:34),
 }
 
 for(const pool of poisonPools){const x=X(pool.x),y=Y(pool.y);c.globalAlpha=Math.min(.55,pool.life*.22);circle(x,y,pool.radius,"#6a9c42");c.globalAlpha=1;glow(x,y,pool.radius,"#80b64b");}
-for(let b of shots){let x=X(b.x),y=Y(b.y)-12;const colors={spear:"#d8d1c0",poison:"#8ab94f",ice:"#8ceaff",dragon:"#89898d"};const color=colors[b.kind]||(b.fire?"#fa6724":"#72b8de");if(b.kind==="spear"){line(x-11,y+4,x+11,y-4,color,3);circle(x+11,y-4,3,"#f1e7d3");}else if(b.kind==="ice"){circle(x,y,9,"#8ceaff");circle(x,y,5,"#e2fbff");}else if(b.kind==="dragon"){circle(x,y,6,"#85858a");circle(x-2,y-2,2,"#c6c6c6");}else{circle(x,y,b.kind==="poison"?6:4,color);circle(x,y,2,"#f2eddb");}glow(x,y,b.kind==="spear"?22:b.kind==="ice"?28:b.kind==="poison"?24:b.kind==="dragon"?18:(b.fire?30:16),color);}
+for(let b of shots){let x=X(b.x),y=Y(b.y)-12;const colors={spear:"#d8d1c0",poison:"#8ab94f",ice:"#8ceaff",dragon:"#89898d",arrow:"#e7bd52"};const color=colors[b.kind]||(b.fire?"#fa6724":"#72b8de");if(b.kind==="bat"){c.save();c.translate(x,y);const flap=Math.sin(anim*24)*5;c.fillStyle="#211522";c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(-8,-12-flap,-14,-7);c.lineTo(-11,3);c.lineTo(-4,2);c.lineTo(0,5);c.lineTo(4,2);c.lineTo(11,3);c.lineTo(14,-7);c.quadraticCurveTo(8,-12+flap,0,0);c.fill();circle(0,-2,3,"#9f3c5b");circle(-1,-3,1,"#ff6a7c");circle(1,-3,1,"#ff6a7c");c.restore();}else if(b.kind==="arrow"){c.save();c.translate(x,y);c.rotate(Math.atan2(b.vy,b.vx));line(-10,0,9,0,"#e7bd52",2.5);line(-10,0,-15,-4,"#9b4b42",2);line(-10,0,-15,4,"#9b4b42",2);c.fillStyle="#f5e8b3";c.beginPath();c.moveTo(13,0);c.lineTo(7,-3);c.lineTo(7,3);c.closePath();c.fill();c.restore();}else if(b.kind==="spear"){line(x-11,y+4,x+11,y-4,color,3);circle(x+11,y-4,3,"#f1e7d3");}else if(b.kind==="ice"){circle(x,y,9,"#8ceaff");circle(x,y,5,"#e2fbff");}else if(b.kind==="dragon"){circle(x,y,6,"#85858a");circle(x-2,y-2,2,"#c6c6c6");}else{circle(x,y,b.kind==="poison"?6:4,color);circle(x,y,2,"#f2eddb");}glow(x,y,b.kind==="bat"?23:b.kind==="arrow"?19:b.kind==="spear"?22:b.kind==="ice"?28:b.kind==="poison"?24:b.kind==="dragon"?18:(b.fire?30:16),color);}
 for(const b of enemyShots){
  const x=X(b.x),y=Y(b.y)-10;
  circle(x,y,6,"#e17b43");circle(x,y,3,"#ffe0a0");glow(x,y,19,"#ed8848");
